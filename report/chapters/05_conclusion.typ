@@ -1,10 +1,10 @@
 // ==============================================================================
-// CHƯƠNG 6: KẾT LUẬN & HƯỚNG PHÁT TRIỂN
+// CHƯƠNG 5: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 // ==============================================================================
 
-= CHƯƠNG 6: KẾT LUẬN & HƯỚNG PHÁT TRIỂN
+= CHƯƠNG 5: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-== 6.1. Trả lời tường minh các câu hỏi nghiên cứu
+== 5.1. Trả lời tường minh các câu hỏi nghiên cứu
 Dựa trên nền tảng lý thuyết vững chắc và toàn bộ chuỗi thực nghiệm định lượng trên 590,540 giao dịch thực tế từ cổng thanh toán thương mại điện tử, khóa luận xin đưa ra câu trả lời trực tiếp cho bốn câu hỏi nghiên cứu khoa học đã đặt ra:
 
 + *Trả lời $"RQ"_1$ (Về bảo đảm độ phủ toán học trong dữ liệu mất cân bằng):*
@@ -20,13 +20,17 @@ Dựa trên nền tảng lý thuyết vững chắc và toàn bộ chuỗi thự
   - Khóa luận đã thiết lập hoàn chỉnh Khung phân loại 5 cấp độ rủi ro thương mại điện tử (Risk Taxonomy) gắn kết chặt chẽ với các hành động xử lý trong hệ thống thông tin.
   - Xây dựng hoàn chỉnh giao diện hai phân hệ (Dual-View Dashboard): cung cấp trải nghiệm thanh toán minh bạch kèm cảnh báo và hộp thoại OTP cho khách hàng, đồng thời cung cấp tháp điều khiển giám sát rủi ro thời gian thực cho quản trị viên cổng thanh toán.
 
-== 6.2. Tóm tắt các đóng góp chính của đề tài
+#pagebreak()
+
+== 5.2. Tóm tắt các đóng góp chính của đề tài
 Tựu trung lại, công trình khóa luận đã đóng góp cho chuyên ngành Hệ thống Thông tin các giá trị cốt lõi:
 - *Đóng góp phương pháp luận:* Cầu nối vững chắc giữa lý thuyết xác suất thống kê hiện đại (Conformal Prediction) và bài toán kinh tế học máy ứng dụng (Cost-Sensitive Learning), giải quyết sự đánh đổi muôn thuở giữa rủi ro gian lận và ma sát khách hàng.
 - *Đóng góp quản trị HTTT:* Khung phân loại rủi ro nghiệp vụ đa tầng (Risk Taxonomy) giúp các tổ chức tài chính chuyển đổi từ tư duy "chặn bừa - duyệt vội" sang tư duy "phòng thủ chiều sâu có bảo chứng toán học".
 - *Đóng góp thực tiễn:* Một hệ sinh thái phần mềm hoàn chỉnh từ đường ống tiền xử lý dữ liệu (Parquet nén 89%), dịch vụ API FastAPI hiệu năng cao, cho tới bảng điều khiển viễn trắc rủi ro sẵn sàng chuyển giao ứng dụng.
 
-== 6.3. Định hướng nghiên cứu trong tương lai
+#pagebreak()
+
+== 5.3. Định hướng nghiên cứu trong tương lai
 Trong các giai đoạn tiếp theo, nghiên cứu có thể được mở rộng theo các hướng triển vọng:
 + *Định chuẩn Conformal động trực tuyến (Online Adaptive Conformal Prediction):* Ứng dụng kỹ thuật cửa sổ trượt (Rolling Calibration Window) để tự động cập nhật các phân vị $hat(q)_0, hat(q)_1$ theo từng giờ, giúp hệ thống thích ứng tức thì với các đợt bùng phát gian lận mới mà không cần huấn luyện lại toàn bộ mô hình.
 + *Tích hợp Cổng thanh toán Ví điện tử (ZaloPay/MoMo) và Xác thực Sinh trắc học FIDO2:* Thay thế hoàn toàn mã OTP SMS bằng khóa bảo mật Passkey sinh trắc học (vân tay, khuôn mặt FaceID) nhằm triệt tiêu hoàn toàn chi phí viễn thông SMS OTP ($c_("otp")$) và loại bỏ hoàn toàn ma sát của khách hàng.

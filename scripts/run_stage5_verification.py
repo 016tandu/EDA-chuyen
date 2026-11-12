@@ -90,16 +90,15 @@ def verify_stage5():
         ac_results["AC-1"] = {"status": "FAIL", "error": str(e)}
 
     # -------------------------------------------------------------
-    # AC-2: Cấu trúc 6 chương học thuật sau khi tái cấu trúc
+    # AC-2: Cấu trúc 5 chương học thuật sau khi tái cấu trúc & gộp
     # -------------------------------------------------------------
-    logger.info("\n[KIỂM TRA 2] AC-2: Cấu Trúc 6 Chương Học Thuật Đã Tái Cấu Trúc...")
+    logger.info("\n[KIỂM TRA 2] AC-2: Cấu Trúc 5 Chương Học Thuật Đã Tái Cấu Trúc...")
     expected_chapters = [
         "01_introduction.typ",
         "02_background_and_architecture.typ",
         "03_methodology.typ",
-        "04_experiments_and_evaluation.typ",
-        "05_discussion_and_limitations.typ",
-        "06_conclusion.typ",
+        "04_implementation_and_evaluation.typ",
+        "05_conclusion.typ",
     ]
     all_passed_2 = True
     for ch_file in expected_chapters:
@@ -118,7 +117,7 @@ def verify_stage5():
     # -------------------------------------------------------------
     logger.info("\n[KIỂM TRA 3] AC-3: Độ Toàn Vẹn Số Liệu Thực Nghiệm & Thuật Toán...")
     ch3_content = open(os.path.join(chapters_dir, "03_methodology.typ"), "r", encoding="utf-8").read()
-    ch4_content = open(os.path.join(chapters_dir, "04_experiments_and_evaluation.typ"), "r", encoding="utf-8").read()
+    ch4_content = open(os.path.join(chapters_dir, "04_implementation_and_evaluation.typ"), "r", encoding="utf-8").read()
 
     checks_ac3 = [
         ("Tổng số giao dịch 590,540", "590,540" in ch3_content or "590,540" in ch4_content),

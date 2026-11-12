@@ -1,59 +1,57 @@
-[2026-11-12 20:21:30] [INFO] =====================================================================================
-[2026-11-12 20:21:30] [INFO] 🚀 BẮT ĐẦU QUY TRÌNH KIỂM CHỨNG & TỰ ĐÁNH GIÁ CHẤP THUẬN STAGE 5
-[2026-11-12 20:21:30] [INFO] Thời gian: 2026-11-12 20:21:30
-[2026-11-12 20:21:30] [INFO] =====================================================================================
-[2026-11-12 20:21:30] [INFO] 
+[2026-11-12 20:39:01] [INFO] =====================================================================================
+[2026-11-12 20:39:01] [INFO] 🚀 BẮT ĐẦU QUY TRÌNH KIỂM CHỨNG & TỰ ĐÁNH GIÁ CHẤP THUẬN STAGE 5
+[2026-11-12 20:39:01] [INFO] Thời gian: 2026-11-12 20:39:01
+[2026-11-12 20:39:01] [INFO] =====================================================================================
+[2026-11-12 20:39:01] [INFO] 
 [KIỂM TRA 1] AC-1: Cấu Trúc Bố Cục Chuẩn ĐHQG...
-[2026-11-12 20:21:30] [INFO]  • Placeholder Logo trường            : PASS
-[2026-11-12 20:21:30] [INFO]  • Đại học Quốc gia                   : PASS
-[2026-11-12 20:21:30] [INFO]  • Lời cam đoan                       : PASS
-[2026-11-12 20:21:30] [INFO]  • Lời cảm ơn                         : PASS
-[2026-11-12 20:21:30] [INFO]  • Tóm tắt tiếng Việt                 : PASS
-[2026-11-12 20:21:30] [INFO]  • Tóm tắt tiếng Anh (Abstract)       : PASS
-[2026-11-12 20:21:30] [INFO]  • Bảng thuật ngữ                     : PASS
-[2026-11-12 20:21:30] [INFO]  • Mục lục tự động (Outline)          : PASS
-[2026-11-12 20:21:30] [INFO] 
-[KIỂM TRA 2] AC-2: Cấu Trúc 6 Chương Học Thuật Đã Tái Cấu Trúc...
-[2026-11-12 20:21:30] [INFO]  • 01_introduction.typ                : PASS (10.9 KB)
-[2026-11-12 20:21:30] [INFO]  • 02_background_and_architecture.typ : PASS (14.0 KB)
-[2026-11-12 20:21:30] [INFO]  • 03_methodology.typ                 : PASS (16.8 KB)
-[2026-11-12 20:21:30] [INFO]  • 04_experiments_and_evaluation.typ  : PASS (9.2 KB)
-[2026-11-12 20:21:30] [INFO]  • 05_discussion_and_limitations.typ  : PASS (6.4 KB)
-[2026-11-12 20:21:30] [INFO]  • 06_conclusion.typ                  : PASS (5.8 KB)
-[2026-11-12 20:21:30] [INFO] 
+[2026-11-12 20:39:01] [INFO]  • Placeholder Logo trường            : PASS
+[2026-11-12 20:39:01] [INFO]  • Đại học Quốc gia                   : PASS
+[2026-11-12 20:39:01] [INFO]  • Lời cam đoan                       : PASS
+[2026-11-12 20:39:01] [INFO]  • Lời cảm ơn                         : PASS
+[2026-11-12 20:39:01] [INFO]  • Tóm tắt tiếng Việt                 : PASS
+[2026-11-12 20:39:01] [INFO]  • Tóm tắt tiếng Anh (Abstract)       : PASS
+[2026-11-12 20:39:01] [INFO]  • Bảng thuật ngữ                     : PASS
+[2026-11-12 20:39:01] [INFO]  • Mục lục tự động (Outline)          : PASS
+[2026-11-12 20:39:01] [INFO] 
+[KIỂM TRA 2] AC-2: Cấu Trúc 5 Chương Học Thuật Đã Tái Cấu Trúc...
+[2026-11-12 20:39:01] [INFO]  • 01_introduction.typ                : PASS (10.8 KB)
+[2026-11-12 20:39:01] [INFO]  • 02_background_and_architecture.typ : PASS (14.0 KB)
+[2026-11-12 20:39:01] [INFO]  • 03_methodology.typ                 : PASS (16.9 KB)
+[2026-11-12 20:39:01] [INFO]  • 04_implementation_and_evaluation.typ: PASS (15.4 KB)
+[2026-11-12 20:39:01] [INFO]  • 05_conclusion.typ                  : PASS (5.9 KB)
+[2026-11-12 20:39:01] [INFO] 
 [KIỂM TRA 3] AC-3: Độ Toàn Vẹn Số Liệu Thực Nghiệm & Thuật Toán...
-[2026-11-12 20:21:30] [INFO]  • Tổng số giao dịch 590,540          : PASS
-[2026-11-12 20:21:30] [INFO]  • Tỷ lệ giảm tổn thất 94.54%         : PASS
-[2026-11-12 20:21:30] [INFO]  • Tỷ lệ chặn gian lận 96.13%         : PASS
-[2026-11-12 20:21:30] [INFO]  • SLA độ trễ p99 = 27.57ms           : PASS
-[2026-11-12 20:21:30] [INFO]  • Khung phân loại rủi ro (Risk Taxonomy): PASS
-[2026-11-12 20:21:30] [INFO]  • Không gian Calib D_calib(0) và (1) : PASS
-[2026-11-12 20:21:30] [INFO]  • Phân vị Mondrian q_hat_0 và q_hat_1: PASS
-[2026-11-12 20:21:30] [INFO]  • Ngưỡng tối ưu (0.0050, 0.9000)     : PASS
-[2026-11-12 20:21:30] [INFO] 
+[2026-11-12 20:39:01] [INFO]  • Tổng số giao dịch 590,540          : PASS
+[2026-11-12 20:39:01] [INFO]  • Tỷ lệ giảm tổn thất 94.54%         : PASS
+[2026-11-12 20:39:01] [INFO]  • Tỷ lệ chặn gian lận 96.13%         : PASS
+[2026-11-12 20:39:01] [INFO]  • SLA độ trễ p99 = 27.57ms           : PASS
+[2026-11-12 20:39:01] [INFO]  • Khung phân loại rủi ro (Risk Taxonomy): PASS
+[2026-11-12 20:39:01] [INFO]  • Không gian Calib D_calib(0) và (1) : PASS
+[2026-11-12 20:39:01] [INFO]  • Phân vị Mondrian q_hat_0 và q_hat_1: PASS
+[2026-11-12 20:39:01] [INFO]  • Ngưỡng tối ưu (0.0050, 0.9000)     : PASS
+[2026-11-12 20:39:01] [INFO] 
 [KIỂM TRA 4] AC-4: Kiểm Soát Layout & Chống Tràn Bảng...
-[2026-11-12 20:21:30] [INFO]  • 01_introduction.typ              : Không chứa bảng
-[2026-11-12 20:21:30] [INFO]  • Bảng trong 02_background_and_architecture.typ: PASS (Tỉ lệ cột co giãn linh hoạt)
-[2026-11-12 20:21:30] [INFO]  • Bảng trong 03_methodology.typ       : PASS (Tỉ lệ cột co giãn linh hoạt)
-[2026-11-12 20:21:30] [INFO]  • Bảng trong 04_experiments_and_evaluation.typ: PASS (Tỉ lệ cột co giãn linh hoạt)
-[2026-11-12 20:21:30] [INFO]  • 05_discussion_and_limitations.typ: Không chứa bảng
-[2026-11-12 20:21:30] [INFO]  • 06_conclusion.typ                : Không chứa bảng
-[2026-11-12 20:21:30] [INFO] 
+[2026-11-12 20:39:01] [INFO]  • 01_introduction.typ              : Không chứa bảng
+[2026-11-12 20:39:01] [INFO]  • Bảng trong 02_background_and_architecture.typ: PASS (Tỉ lệ cột co giãn linh hoạt)
+[2026-11-12 20:39:01] [INFO]  • Bảng trong 03_methodology.typ       : PASS (Tỉ lệ cột co giãn linh hoạt)
+[2026-11-12 20:39:01] [INFO]  • Bảng trong 04_implementation_and_evaluation.typ: PASS (Tỉ lệ cột co giãn linh hoạt)
+[2026-11-12 20:39:01] [INFO]  • 05_conclusion.typ                : Không chứa bảng
+[2026-11-12 20:39:01] [INFO] 
 [KIỂM TRA 5] AC-5: Tự Động Biên Dịch PDF & Đo Lường Output...
-[2026-11-12 20:21:30] [INFO]  • Thời gian biên dịch: 0.34 giây
-[2026-11-12 20:21:30] [INFO]  • Mã thoát (Exit code): 0
-[2026-11-12 20:21:30] [INFO]  • File PDF tồn tại: True
-[2026-11-12 20:21:30] [INFO]  • Kích thước tệp PDF: 697.7 KB (Yêu cầu > 50 KB)
-[2026-11-12 20:21:30] [INFO] 
+[2026-11-12 20:39:01] [INFO]  • Thời gian biên dịch: 0.38 giây
+[2026-11-12 20:39:01] [INFO]  • Mã thoát (Exit code): 0
+[2026-11-12 20:39:01] [INFO]  • File PDF tồn tại: True
+[2026-11-12 20:39:01] [INFO]  • Kích thước tệp PDF: 708.0 KB (Yêu cầu > 50 KB)
+[2026-11-12 20:39:01] [INFO] 
 =====================================================================================
-[2026-11-12 20:21:30] [INFO] 📊 BẢNG TỔNG KẾT TIÊU CHÍ NGHIỆM THU STAGE 5:
-[2026-11-12 20:21:30] [INFO] =====================================================================================
-[2026-11-12 20:21:30] [INFO]  • AC-1  : PASS
-[2026-11-12 20:21:30] [INFO]  • AC-2  : PASS
-[2026-11-12 20:21:30] [INFO]  • AC-3  : PASS
-[2026-11-12 20:21:30] [INFO]  • AC-4  : PASS
-[2026-11-12 20:21:30] [INFO]  • AC-5  : PASS
-[2026-11-12 20:21:30] [INFO] 
+[2026-11-12 20:39:01] [INFO] 📊 BẢNG TỔNG KẾT TIÊU CHÍ NGHIỆM THU STAGE 5:
+[2026-11-12 20:39:01] [INFO] =====================================================================================
+[2026-11-12 20:39:01] [INFO]  • AC-1  : PASS
+[2026-11-12 20:39:01] [INFO]  • AC-2  : PASS
+[2026-11-12 20:39:01] [INFO]  • AC-3  : PASS
+[2026-11-12 20:39:01] [INFO]  • AC-4  : PASS
+[2026-11-12 20:39:01] [INFO]  • AC-5  : PASS
+[2026-11-12 20:39:01] [INFO] 
 🎯 KẾT LUẬN CUỐI CÙNG: CHẤP THUẬN TOÀN BỘ (ACCEPTANCE PASSED)
-[2026-11-12 20:21:30] [INFO]    (Đạt 5/5 tiêu chí nghiệm thu)
-[2026-11-12 20:21:30] [INFO] =====================================================================================
+[2026-11-12 20:39:01] [INFO]    (Đạt 5/5 tiêu chí nghiệm thu)
+[2026-11-12 20:39:01] [INFO] =====================================================================================

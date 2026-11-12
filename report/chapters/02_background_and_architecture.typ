@@ -12,6 +12,8 @@ Trong quy trình này, toàn bộ thời gian cho phép dành cho phân hệ ph�
 + *Hiện tượng trôi dạt phân phối dữ liệu (Data Drift / Concept Drift):* Hành vi tiêu dùng của khách hàng hợp lệ biến đổi liên tục theo mùa vụ, ngày lễ và chu kỳ chi tiêu. Ngược lại, tội phạm mạng liên tục thay đổi địa chỉ IP, thay đổi dấu vân tay thiết bị và hoán đổi dải số định danh ngân hàng (BIN) nhằm né tránh các thuật toán phát hiện.
 + *Hệ quả tài chính bất đối xứng:* Sai lầm loại II (False Negative - bỏ lọt kẻ gian) gây mất mát trực tiếp toàn bộ số tiền hàng hóa cùng phí phạt bồi hoàn quốc tế (Chargeback Fee), trong khi sai lầm loại I (False Positive - từ chối nhầm khách VIP) làm tổn thương uy tín thương hiệu và mất doanh thu tiềm năng.
 
+#pagebreak()
+
 == 2.2. Nền tảng Cây quyết định (Decision Trees) và Gradient Boosted Trees (GBDT / LightGBM)
 Trong bài toán phát hiện gian lận trên dữ liệu dạng bảng (Tabular Data), các mô hình học máy dựa trên họ thuật toán cây quyết định đóng vai trò là phương pháp tiếp cận chủ đạo nhờ khả năng xử lý xuất sắc các thuộc tính hỗn hợp (số và danh mục), chống chịu tốt với giá trị khuyết thiếu và có tốc độ suy luận nhanh.
 
@@ -35,6 +37,8 @@ Thuật toán *LightGBM (Light Gradient Boosting Machine)* do Microsoft Research
 
 Nhờ GOSS và EFB, LightGBM đạt tốc độ huấn luyện nhanh gấp $5$ đến $10$ lần và tốc độ suy luận nhanh gấp hàng chục lần so với XGBoost truyền thống, đáp ứng hoàn hảo yêu cầu tính toán trong các cổng thanh toán thời gian thực.
 
+#pagebreak()
+
 == 2.3. Khung lý thuyết Dự đoán Conformal (Conformal Prediction)
 Mặc dù LightGBM xuất ra giá trị xác suất điểm $hat(p)(x) = P(Y = 1 | X = x)$, xác suất này không phản ánh mức độ tự tin thống kê của mô hình đối với từng giao dịch cụ thể. 
 
@@ -52,6 +56,8 @@ Ngược lại, trong Conformal Prediction, thuật toán bắt buộc phải t�
 $ hat(q) = "Quantile"(frac(ceil((n + 1)(1 - alpha)), n), {s_1, s_2, dots, s_n}) $
 Điểm khác biệt cốt tử nằm ở hệ số hiệu chỉnh mẫu hữu hạn $frac(ceil((n + 1)(1 - alpha)), n)$: Hệ số này bù đắp chính xác phần sai số ngẫu nhiên phát sinh do tập hiệu chuẩn có kích thước hữu hạn $n$. Bằng định lý Vovk, đại lượng phân vị này bảo đảm tính hợp lệ xác suất nghiêm ngặt mà không đòi hỏi bất kỳ giả định nào về phân phối của dữ liệu (như phân phối chuẩn hay Poisson).
 
+#pagebreak()
+
 == 2.4. Lý thuyết Tối ưu hóa chi phí bất đối xứng (Cost-Sensitive Learning)
 Học máy tối ưu chi phí (Cost-Sensitive Learning) nghiên cứu việc kết hợp ma trận tổn thất tài chính vào quá trình ra quyết định. Thay vì coi mọi sai số đều có giá trị ngang nhau, định lý của Charles Elkan chỉ ra rằng quyết định tối ưu phải là quyết định cực tiểu hóa kỳ vọng tổn thất tài chính (Conditional Expected Loss).
 
@@ -61,6 +67,8 @@ Trong đề tài này, ma trận chi phí được thiết lập dựa trên chi
 - Chi phí chặn nhầm khách hàng hợp lệ (Customer Friction Cost): $C("Block", Y=0) = c_("fric")$ (khoảng $5.00$ USD).
 - Chi phí bỏ lọt gian lận (Fraud Loss & Chargeback Fee): $C("Approve", Y=1) = "TransactionAmt" + c_("chargeback")$.
 
+#pagebreak()
+
 == 2.5. Nguyên lý Kiến trúc sạch (Clean Architecture) trong HTTT Tài chính
 Để đảm bảo tính độc lập giữa nghiệp vụ cốt lõi và các công nghệ bên ngoài (frameworks, databases, web servers), hệ thống được xây dựng tuân thủ nghiêm ngặt nguyên lý *Clean Architecture* (Kiến trúc sạch) gồm 4 vòng tròn đồng tâm:
 + *Lớp Thực thể Doanh nghiệp (Domain Layer):* Chứa đựng các quy tắc nghiệp vụ bất biến, độc lập hoàn toàn với framework bên ngoài. Bao gồm ma trận chi phí (`CostMatrix`), các thực thể phân loại rủi ro (`TriageDecision`, `Transaction`) và cấu trúc tập dự đoán Conformal (`ConformalPredictionSet`).
@@ -68,8 +76,12 @@ Trong đề tài này, ma trận chi phí được thiết lập dựa trên chi
 + *Lớp Tiếp hợp (Adapter Layer):* Chuyển đổi dữ liệu giữa định dạng nội bộ và các dịch vụ ngoại vi. Bao gồm kho lưu trữ mô hình (`ModelRepository`), bộ đệm bất biến lũy đẳng (`IdempotencyCache`), động cơ quy tắc an ninh (`RuleEngine`) và bộ thu thập viễn trắc (`TelemetryCollector`).
 + *Lớp Cổng vào (Entrypoint Layer):* Điểm tiếp nhận tương tác trực tiếp với người dùng và hệ thống cổng thanh toán. Bao gồm ứng dụng web FastAPI (`app.py`), bộ lọc kiểm tra cú pháp Pydantic (`schemas.py`) và giao diện điều khiển hai phân hệ (`dashboard.html`).
 
+#pagebreak()
+
 == 2.6. Triết lý Thiết kế Thất bại nhanh (Fast-Fail Defense Architecture)
 Trong các đợt cao điểm mua sắm (Flash Sale hoặc Black Friday), cổng thanh toán phải xử lý hàng chục nghìn yêu cầu mỗi giây. Nếu mọi yêu cầu đều được chuyển thẳng đến mô hình học máy 440 đặc trưng, hệ thống sẽ nhanh chóng rơi vào tình trạng quá tải CPU (CPU saturation) và làm nghẽn hàng đợi giao dịch. Do đó, hệ thống ứng dụng nguyên lý *Thất bại nhanh (Fast-Fail)*: Các yêu cầu vi phạm cú pháp hoặc nằm trong danh sách đen bị ngắt lỗi ngay lập tức ở các tầng ngoài cùng với độ trễ dưới $3 "ms"$, chỉ các giao dịch hợp thức mới được chuyển tiếp vào tầng suy luận học máy.
+
+#pagebreak()
 
 == 2.7. Tổng hợp các nghiên cứu liên quan và Định vị đóng góp
 Bảng sau đây tổng hợp và so sánh giải pháp của khóa luận với các công trình nghiên cứu tiêu biểu trong lĩnh vực:

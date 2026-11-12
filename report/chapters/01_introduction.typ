@@ -15,6 +15,8 @@ Nhằm giải quyết bài toán trên, các mô hình học máy (Machine Learn
 + *Sự thiếu vắng độ bảo đảm toán học về độ bất định (Uncertainty Quantification):* Hầu hết các bộ phân loại nhị phân truyền thống chỉ đưa ra xác suất điểm đơn lẻ $hat(p) in [0, 1]$. Đối với các giao dịch nằm trong vùng ranh giới quyết định (ví dụ $hat(p) approx 0.48$ hoặc $0.52$), mô hình không thể phản ánh mức độ tự tin toán học của dự đoán. Việc cưỡng ép đưa ra quyết định nhị phân cứng nhắc (Duyệt hoặc Chặn) thường dẫn đến hai thái cực sai lầm tai hại: hoặc bỏ lọt gian lận (False Negative) gây thất thoát hàng nghìn USD, hoặc chặn nhầm khách hàng trung thành (False Positive) làm tổn thương nghiêm trọng uy tín thương hiệu.
 + *Tính bất đối xứng về chi phí tài chính (Asymmetric Financial Cost):* Trong nghiệp vụ thanh toán thương mại điện tử, giá trị thiệt hại khi để lọt một giao dịch gian lận (mất toàn bộ giá trị giao dịch $"TransactionAmt"$ cộng phí phạt bồi hoàn chargeback) lớn hơn rất nhiều so với chi phí phát sinh khi gửi một thử thách xác thực hai yếu tố (Step-Up 2FA/OTP, xấp xỉ $0.05$ USD). Các mô hình tối ưu theo hàm mất mát độ chính xác thuần túy (như Log-loss hay ROC-AUC) không thể tối ưu hóa trực tiếp dòng tiền thiệt hại thực tế của cổng thanh toán.
 
+#pagebreak()
+
 == 1.2. Mục tiêu nghiên cứu và Câu hỏi nghiên cứu (Research Questions)
 Đề tài khóa luận tập trung nghiên cứu và hiện thực hóa một khung định chuẩn thích ứng dựa trên lý thuyết Dự đoán Conformal (Conformal Prediction) kết hợp ma trận chi phí bất đối xứng để xây dựng cơ chế phân loại rủi ro 3 ngã rẽ (*3-Way Triage: Phê duyệt - Thử thách OTP - Chặn đứng*) trong hệ thống thông tin cổng thanh toán thương mại điện tử thời gian thực.
 
@@ -24,23 +26,28 @@ Khóa luận được dẫn dắt bởi bốn câu hỏi nghiên cứu khoa họ
 - *$"RQ"_3$ (Về hiệu năng thời gian thực trong kiến trúc phần mềm):* Làm thế nào để thiết kế một kiến trúc phần mềm phòng thủ nhiều tầng (Fast-Fail Architecture) đạt cam kết chất lượng dịch vụ (SLA) với độ trễ đuôi $p_99 < 40 "ms"$ khi phục vụ hàng triệu giao dịch thời gian thực?
 - *$"RQ"_4$ (Về quản trị rủi ro & Trải nghiệm giao tiếp người dùng trong Hệ thống Thông tin):* Làm thế nào để xây dựng một khung phân loại rủi ro nghiệp vụ hoàn chỉnh (Risk Taxonomy) kết hợp cơ chế cảnh báo tương tác hai chiều (User Notification & Admin Oversight) nhằm cân bằng tối ưu giữa trải nghiệm khách hàng không ma sát và an toàn tài chính?
 
+#pagebreak()
+
 == 1.3. Đối tượng và Phạm vi nghiên cứu
 - *Đối tượng nghiên cứu:* Các phương pháp định chuẩn bất định toán học phi tham số (Non-parametric Conformal Prediction), kỹ thuật hiệu chuẩn nhóm Mondrian (Mondrian Calibration), ma trận chi phí tối ưu trong học máy tài chính và kiến trúc phần mềm phân tán chịu tải cao (High-throughput Clean Architecture).
 - *Dữ liệu thực nghiệm:* Bộ dữ liệu chuẩn quốc tế *IEEE-CIS Fraud Detection Benchmark* do tập đoàn thanh toán Vesta và Hiệp hội Trí tuệ Tính toán IEEE đồng bảo trợ, bao gồm 590,540 giao dịch thẻ tín dụng trực tuyến trong thế giới thực với 434 thuộc tính kỹ thuật.
 - *Phạm vi kỹ thuật:* Khóa luận giới hạn phạm vi trong quy trình xử lý giao dịch thanh toán thẻ trực tuyến (Card-Not-Present Checkout), tập trung vào khâu phân luồng rủi ro trước khi ủy quyền giao dịch (Pre-authorization Triage Engine).
 
+#pagebreak()
+
 == 1.4. Đóng góp khoa học và Ý nghĩa thực tiễn của khóa luận
 Khóa luận mang lại những đóng góp nổi bật về cả mặt học thuật lẫn kỹ thuật ứng dụng trong chuyên ngành Hệ thống Thông tin:
 + *Về mặt học thuật:* Đề xuất quy trình tích hợp giữa Mondrian Split Conformal Prediction và giải thuật tối ưu ma trận chi phí trên tập hiệu chuẩn độc lập theo trục thời gian (Time-based Out-of-Time). Chứng minh bằng toán học và thực nghiệm khả năng kiểm soát tỷ lệ lỗi cục bộ theo từng lớp nhãn.
-+ *Về mặt nghiệp vụ quản trị rủi ro HTTT:* Chuẩn hóa khung phân loại 4 cấp độ rủi ro thương mại điện tử (Risk Taxonomy) gắn liền với 4 tầng phòng thủ tương ứng, giải quyết triệt để sự xung đột giữa bài toán bảo vệ dòng tiền và duy trì trải nghiệm người dùng.
++ *Về mặt nghiệp vụ quản trị rủi ro HTTT:* Chuẩn hóa khung phân loại 5 cấp độ rủi ro thương mại điện tử (Risk Taxonomy) gắn liền với 4 tầng phòng thủ tương ứng, giải quyết triệt để sự xung đột giữa bài toán bảo vệ dòng tiền và duy trì trải nghiệm người dùng.
 + *Về mặt thực tiễn định lượng:* Đạt mức giảm thiểu *94.54%* tổn thất tài chính thực tế trên 94,636 giao dịch kiểm thử ngoài thời gian (giảm từ 392,641.78 USD xuống còn 21,456.57 USD), chặn đứng *96.13%* số vụ gian lận so với mô hình baseline nhị phân thông thường.
 + *Về mặt kiến trúc kỹ thuật:* Hiện thực hóa hoàn chỉnh hệ sinh thái phần mềm theo chuẩn Clean Architecture gồm 4 tầng phòng thủ (Schema #sym.arrow.r Rules #sym.arrow.r Cache #sym.arrow.r Conformal ML), đạt độ trễ $p_99 = 27.57 "ms"$, kèm bảng điều khiển trực quan hai phân hệ (Dual-View Dashboard) phục vụ giám sát rủi ro thời gian thực.
 
+#pagebreak()
+
 == 1.5. Cấu trúc tổng thể của Khóa luận
-Nội dung khóa luận được tổ chức thành 6 chương mạch lạc và nhất quán:
+Nội dung khóa luận được tổ chức thành 5 chương mạch lạc và nhất quán:
 - *Chương 1: Giới thiệu & Tổng quan đề tài* – Trình bày bối cảnh thanh toán trực tuyến, động lực, 4 câu hỏi nghiên cứu và đóng góp của đề tài.
 - *Chương 2: Cơ sở lý thuyết & Kiến trúc hệ thống nền tảng* – Hệ thống hóa lý thuyết cây quyết định GBDT, định chuẩn Conformal, ma trận chi phí, nguyên lý Clean Architecture và kiến trúc phòng thủ Fast-Fail.
 - *Chương 3: Khung phân loại rủi ro & Phương pháp luận đề xuất* – Trình bày chi tiết khung phân loại rủi ro HTTT, cấu trúc không gian dữ liệu hiệu chuẩn, giải thuật Mondrian Conformal 2 phân vị, cơ chế phân loại 3 ngã rẽ và giải thuật tổng thể.
-- *Chương 4: Thực nghiệm, Đánh giá & Phân tích kết quả* – Báo cáo chi tiết các số liệu đo lường trên tập kiểm thử ngoài thời gian OOT, phân tích ablation study và kiểm định SLA độ trễ.
-- *Chương 5: Thảo luận, Đánh giá độ tin cậy & Hướng mở rộng* – Thảo luận về các mối đe dọa giá trị nghiên cứu, đánh đổi kỹ thuật và tiềm năng mở rộng sang ví điện tử (ZaloPay) và Blockchain/Web3.
-- *Chương 6: Kết luận & Hướng phát triển* – Trả lời trực diện 4 câu hỏi nghiên cứu và định hướng các nghiên cứu tiếp theo.
+- *Chương 4: Hiện thực và Đánh giá* – Báo cáo toàn diện kết quả thực nghiệm OOT, phân tích ablation study, kiểm chuẩn SLA độ trễ, đánh giá độ tin cậy khoa học và tiềm năng mở rộng sang ZaloPay/Blockchain.
+- *Chương 5: Kết luận và Hướng phát triển* – Trả lời trực diện 4 câu hỏi nghiên cứu, đúc kết các đóng góp cho chuyên ngành Hệ thống Thông tin và định hướng tương lai.

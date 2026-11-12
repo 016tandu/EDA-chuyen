@@ -32,6 +32,8 @@ Trong chuyên ngành Hệ thống Thông tin, việc kiểm soát an toàn giao 
 
 Khung phân loại rủi ro này thiết lập một ranh giới rõ ràng giữa các biện pháp phòng thủ kỹ thuật ngoài cùng (Layer 1, Layer 2, Layer 3) và tầng ra quyết định học máy định chuẩn Conformal (Layer 4).
 
+#pagebreak()
+
 == 3.2. Định nghĩa bài toán hình thức và Không gian dữ liệu hiệu chuẩn
 Xét không gian đặc trưng của giao dịch thanh toán $cal(X) subset.eq RR^d$ và không gian nhãn nhị phân $cal(Y) = {0, 1}$, trong đó $Y = 0$ biểu thị giao dịch hợp lệ và $Y = 1$ biểu thị giao dịch gian lận. Mỗi giao dịch là một bộ dữ liệu $(X_i, Y_i, A_i)$ với $X_i in cal(X)$ là vector đặc trưng giao dịch, $Y_i in cal(Y)$ là nhãn thực tế, và $A_i in RR^+$ là giá trị số tiền giao dịch ($"TransactionAmt"$).
 
@@ -52,6 +54,8 @@ Mỗi điểm dữ liệu $x_i$ trong không gian này là một vector $440$ ch
 + *Nhóm tương tác thiết bị và đặc trưng V-features ($397$ cột):* Các đặc trưng ẩn do Vesta tổng hợp từ giao thức mạng và dấu vân tay trình duyệt.
 
 *Lý do lựa chọn $440$ cột đặc trưng này:* Toàn bộ các cột có tỷ lệ khuyết thiếu $> 85\%$ không mang thông tin phân tách đã bị loại bỏ. Đồng thời, chúng tôi áp dụng kỹ thuật *Kiểm định đối kháng (Adversarial Validation)*: Huấn luyện một mô hình phân loại để phân biệt giữa tập Train và tập Test. Các cột có sự thay đổi phân phối đột biến theo thời gian (Concept Drift cao) đều bị loại bỏ nhằm bảo đảm tính khả hoán (Exchangeability) cho giải thuật Conformal.
+
+#pagebreak()
 
 == 3.3. Thuật toán Mondrian Conformal Prediction và Ý nghĩa hai phân vị
 Với mô hình LightGBM đã huấn luyện $hat(f) : cal(X) arrow.r [0, 1]$, ta định nghĩa hàm điểm bất thường (Nonconformity Score) đối xứng cho từng giả thuyết nhãn $y in {0, 1}$:
@@ -78,6 +82,8 @@ Thuật toán Mondrian bảo đảm tính hợp lệ có điều kiện theo t�
 $ bb(P)(Y_(n+1) in C(X_(n+1)) | Y_(n+1) = k) >= 1 - alpha, quad forall k in {0, 1} $
 Nhờ đó, kẻ gian hoàn toàn không thể "núp bóng" lớp đa số để trốn tránh sự phát hiện của hệ thống.
 
+#pagebreak()
+
 == 3.4. Vùng bất định Conformal và Cơ chế Tầng giữa (Khi nào gửi OTP?)
 Tập dự đoán Conformal $C(x_(n+1)) subset.eq {0, 1}$ được xác định bởi:
 $ C(x_(n+1)) = {y in {0, 1} : s(x_(n+1), y) <= hat(q)_y} $
@@ -96,6 +102,8 @@ Khi một giao dịch rơi vào vùng bất định $C(x) = {0, 1}$, nếu hệ 
 Vì vậy, giải pháp tối ưu nhất là kích hoạt luồng *Xác thực tăng cường hai bước (Step-Up 2FA / OTP)*:
 - Nếu là khách hàng chân chính: Họ sở hữu thiết bị di động đã đăng ký, họ chỉ mất 10 giây để nhập mã OTP nhận qua tin nhắn SMS hoặc ứng dụng ngân hàng số, giao dịch được phê duyệt an toàn.
 - Nếu là tội phạm sử dụng thông tin thẻ đánh cắp trên mạng (Dark Web): Chúng không thể kiểm soát thiết bị di động của chủ thẻ thật nên không thể vượt qua bước nhập mã OTP, giao dịch tự động hết hạn và bị vô hiệu hóa mà không gây thất thoát tài chính.
+
+#pagebreak()
 
 == 3.5. Tối ưu hóa ma trận chi phí (Cost Matrix Grid Optimization)
 Để tìm các ngưỡng quyết định tối ưu kinh tế, ta thiết lập ma trận chi phí tài chính thực tế $C(d, y, A)$:
@@ -126,6 +134,8 @@ $ (tau_1^*, tau_2^*) = op("argmin")_(tau_1 <= tau_2) sum_(i in cal(D)_("calib"))
 Bằng thuật toán tìm kiếm lưới (Grid Search) hai chiều trên $99,411$ giao dịch hiệu chuẩn, hệ thống xác định được cặp ngưỡng tối ưu toán học:
 $ tau_1^* = 0.0050, quad tau_2^* = 0.9000 $
 
+#pagebreak()
+
 == 3.6. Giải thuật tổng thể Mondrian Cost-Sensitive Conformal Calibration
 Toàn bộ quy trình hiệu chuẩn và phân luồng rủi ro được tổng hợp trong Thuật toán 1:
 
@@ -147,6 +157,8 @@ Toàn bộ quy trình hiệu chuẩn và phân luồng rủi ro được tổng 
 9.  *Return* $(hat(q)_0, hat(q)_1, tau_1^*, tau_2^*)$
 ]
 
+#pagebreak()
+
 == 3.7. Hiện thực đường ống phòng thủ 4 tầng và Kỹ thuật tối ưu hóa 1-row
 Hệ thống hiện thực hóa đường ống phòng vệ 4 tầng tuân thủ nguyên lý Fast-Fail:
 - *Layer 1 (Schema Validator - Pydantic):* Kiểm tra tính toàn vẹn kiểu dữ liệu và biên số tiền ($0 < A <= 10^6$), ngắt lỗi HTTP 422 trong $< 2.0 "ms"$.
@@ -156,6 +168,8 @@ Hệ thống hiện thực hóa đường ống phòng vệ 4 tầng tuân thủ
 
 *Kỹ thuật tối ưu hóa độ trễ 1-row (Template Caching & In-place Injection):*
 Trong quá trình xử lý thời gian thực, việc khởi tạo một đối tượng DataFrame mới gồm 440 cột cho từng giao dịch mất tới xấp xỉ $80 "ms"$. Chúng tôi giải quyết triệt để nút thắt cổ chai này bằng cách tạo sẵn một mẫu mảng tĩnh trong bộ nhớ (`self._template`). Khi có giao dịch mới đến, hệ thống chỉ sao chép con trỏ tham chiếu và ghi đè trực tiếp các giá trị số vào vùng nhớ tương ứng. Kỹ thuật này giúp hạ thời gian tạo hàng dữ liệu đặc trưng từ $80 "ms"$ xuống chỉ còn *$2.2 "ms"$*, giúp độ trễ đuôi $p_99$ của toàn hệ thống duy trì ổn định ở mức *$27.57 "ms"$*.
+
+#pagebreak()
 
 == 3.8. Quy trình tương tác người dùng và Giao diện hai phân hệ
 Để khép kín vòng đời quản trị rủi ro trong Hệ thống Thông tin, hệ thống cung cấp giao diện tương tác hai phân hệ:

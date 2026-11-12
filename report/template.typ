@@ -70,6 +70,7 @@
   ]
 
   // Tùy chỉnh bảng biểu (chống overflow, tự động ngắt dòng)
+  show figure: set block(breakable: true)
   show table: set table(
     stroke: 0.5pt + rgb("#cbd5e1"),
     fill: (col, row) => if row == 0 { rgb("#f1f5f9") } else { none },

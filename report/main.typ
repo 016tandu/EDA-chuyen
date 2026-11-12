@@ -32,16 +32,12 @@
 #include "chapters/03_methodology.typ"
 #pagebreak()
 
-// CHƯƠNG 4: THỰC NGHIỆM, ĐÁNH GIÁ & PHÂN TÍCH KẾT QUẢ
-#include "chapters/04_experiments_and_evaluation.typ"
+// CHƯƠNG 4: HIỆN THỰC VÀ ĐÁNH GIÁ
+#include "chapters/04_implementation_and_evaluation.typ"
 #pagebreak()
 
-// CHƯƠNG 5: THẢO LUẬN, ĐÁNH GIÁ ĐỘ TIN CẬY & HƯỚNG MỞ RỘNG
-#include "chapters/05_discussion_and_limitations.typ"
-#pagebreak()
-
-// CHƯƠNG 6: KẾT LUẬN & HƯỚNG PHÁT TRIỂN
-#include "chapters/06_conclusion.typ"
+// CHƯƠNG 5: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+#include "chapters/05_conclusion.typ"
 #pagebreak()
 
 // TÀI LIỆU THAM KHẢO
