@@ -7,8 +7,12 @@
 #show: dhqg-thesis.with(
   title-vi: "THIẾT KẾ KIẾN TRÚC VÀ HIỆN THỰC HỆ THỐNG PHÒNG THỦ GIAN LẬN ĐA TẦNG VỚI ĐỘ BẢO ĐẢM TOÁN HỌC CONFORMAL TRONG CỔNG THANH TOÁN THỜI GIAN THỰC",
   title-en: "ARCHITECTING A MULTI-TIER REAL-TIME FRAUD DEFENSE SYSTEM WITH CONFORMAL STATISTICAL GUARANTEES FOR E-COMMERCE PAYMENT PLATFORMS",
-  author: "VŨ TUẤN HUY",
-  student-id: "221A290054",
+  authors: (
+    (name: "Vũ Tuấn Huy", id: "221A290054"),
+    (name: "Hoàng Văn Tuấn", id: "211A010231"),
+    (name: "Nguyễn Hoàng Trung", id: "221A290036"),
+    (name: "Trần Gia Khang", id: ""),
+  ),
   advisor: "ThS. Đặng Văn Lực",
   faculty: "KHOA HỆ THỐNG THÔNG TIN",
   major: "HỆ THỐNG THÔNG TIN",

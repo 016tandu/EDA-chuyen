@@ -18,9 +18,9 @@ Nhằm giải quyết bài toán trên, các mô hình học máy (Machine Learn
 #pagebreak()
 
 == 1.2. Mục tiêu nghiên cứu và Câu hỏi nghiên cứu (Research Questions)
-Đề tài khóa luận tập trung nghiên cứu, thiết kế kiến trúc và hiện thực hóa một hệ thống phòng thủ gian lận đa tầng với độ bảo đảm toán học Conformal (Conformal Prediction) kết hợp tối ưu hóa ma trận chi phí bất đối xứng để xây dựng cơ chế phân loại rủi ro 3 ngã rẽ (*3-Way Triage: Phê duyệt - Thử thách OTP - Chặn đứng*) trong hệ thống thông tin cổng thanh toán thương mại điện tử thời gian thực.
+Đề tài khóa luận của nhóm tác giả tập trung nghiên cứu, thiết kế kiến trúc và hiện thực hóa một hệ thống phòng thủ gian lận đa tầng với độ bảo đảm toán học Conformal (Conformal Prediction) kết hợp tối ưu hóa ma trận chi phí bất đối xứng để xây dựng cơ chế phân loại rủi ro 3 ngã rẽ (*3-Way Triage: Phê duyệt - Thử thách OTP - Chặn đứng*) trong hệ thống thông tin cổng thanh toán thương mại điện tử thời gian thực.
 
-Khóa luận được dẫn dắt bởi bốn câu hỏi nghiên cứu khoa học chính:
+Công trình nghiên cứu của nhóm tác giả được dẫn dắt bởi bốn câu hỏi nghiên cứu khoa học chính:
 - *$"RQ"_1$ (Về tính bảo đảm toán học):* Làm thế nào để mở rộng khung lý thuyết Mondrian Split Conformal Prediction nhằm cung cấp các tập nhãn dự đoán có bảo đảm độ phủ toán học nghiêm ngặt ($1 - alpha$) đối với bài toán dữ liệu gian lận có độ mất cân bằng lớp cực đoan (imbalanced fraud data)?
 - *$"RQ"_2$ (Về tính tối ưu chi phí tài chính):* Làm thế nào để thiết lập một ma trận chi phí bất đối xứng nhằm tối ưu hóa các ngưỡng quyết định 3 ngã rẽ (Duyệt tự động - Thử thách OTP 2FA - Chặn đứng), giúp cực tiểu hóa tổng tổn thất tài chính thực tế so với các mô hình ngưỡng nhị phân truyền thống?
 - *$"RQ"_3$ (Về hiệu năng thời gian thực trong kiến trúc phần mềm):* Làm thế nào để thiết kế một kiến trúc phần mềm phòng thủ nhiều tầng (Fast-Fail Architecture) đạt cam kết chất lượng dịch vụ (SLA) với độ trễ đuôi $p_99 < 40 "ms"$ khi phục vụ hàng triệu giao dịch thời gian thực?
@@ -36,11 +36,11 @@ Khóa luận được dẫn dắt bởi bốn câu hỏi nghiên cứu khoa họ
 #pagebreak()
 
 == 1.4. Đóng góp khoa học và Ý nghĩa thực tiễn của khóa luận
-Khóa luận mang lại những đóng góp nổi bật về cả mặt học thuật lẫn kỹ thuật ứng dụng trong chuyên ngành Hệ thống Thông tin:
-+ *Về mặt học thuật:* Đề xuất quy trình tích hợp giữa Mondrian Split Conformal Prediction và giải thuật tối ưu ma trận chi phí trên tập hiệu chuẩn độc lập theo trục thời gian (Time-based Out-of-Time). Chứng minh bằng toán học và thực nghiệm khả năng kiểm soát tỷ lệ lỗi cục bộ theo từng lớp nhãn.
+Công trình của nhóm tác giả mang lại những đóng góp nổi bật về cả mặt học thuật lẫn kỹ thuật ứng dụng trong chuyên ngành Hệ thống Thông tin:
++ *Về mặt học thuật:* Nhóm tác giả đề xuất quy trình tích hợp giữa Mondrian Split Conformal Prediction và giải thuật tối ưu ma trận chi phí trên tập hiệu chuẩn độc lập theo trục thời gian (Time-based Out-of-Time). Chứng minh bằng toán học và thực nghiệm khả năng kiểm soát tỷ lệ lỗi cục bộ theo từng lớp nhãn.
 + *Về mặt nghiệp vụ quản trị rủi ro HTTT:* Chuẩn hóa khung phân loại 5 cấp độ rủi ro thương mại điện tử (Risk Taxonomy) gắn liền với 4 tầng phòng thủ tương ứng, giải quyết triệt để sự xung đột giữa bài toán bảo vệ dòng tiền và duy trì trải nghiệm người dùng.
 + *Về mặt thực tiễn định lượng:* Đạt mức giảm thiểu *94.54%* tổn thất tài chính thực tế trên 94,636 giao dịch kiểm thử ngoài thời gian (giảm từ 392,641.78 USD xuống còn 21,456.57 USD), chặn đứng *96.13%* số vụ gian lận so với mô hình baseline nhị phân thông thường.
-+ *Về mặt kiến trúc kỹ thuật:* Hiện thực hóa hoàn chỉnh hệ sinh thái phần mềm theo chuẩn Clean Architecture gồm 4 tầng phòng thủ (Schema #sym.arrow.r Rules #sym.arrow.r Cache #sym.arrow.r Conformal ML), đạt độ trễ $p_99 = 27.57 "ms"$, kèm bảng điều khiển trực quan hai phân hệ (Dual-View Dashboard) phục vụ giám sát rủi ro thời gian thực.
++ *Về mặt kiến trúc kỹ thuật:* Nhóm tác giả hiện thực hóa hoàn chỉnh hệ sinh thái phần mềm theo chuẩn Clean Architecture gồm 4 tầng phòng thủ (Schema #sym.arrow.r Rules #sym.arrow.r Cache #sym.arrow.r Conformal ML), đạt độ trễ $p_99 = 27.57 "ms"$, kèm bảng điều khiển trực quan hai phân hệ (Dual-View Dashboard) phục vụ giám sát rủi ro thời gian thực.
 
 #pagebreak()
 

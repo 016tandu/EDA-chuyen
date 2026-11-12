@@ -7,6 +7,12 @@
 #let dhqg-thesis(
   title-vi: "",
   title-en: "",
+  authors: (
+    (name: "Vũ Tuấn Huy", id: "221A290054"),
+    (name: "Hoàng Văn Tuấn", id: "211A010231"),
+    (name: "Nguyễn Hoàng Trung", id: "221A290036"),
+    (name: "Trần Gia Khang", id: ""),
+  ),
   author: "",
   student-id: "",
   advisor: "",
@@ -16,8 +22,14 @@
   year: "2026",
   body
 ) = {
+  let author-names = if authors != () and authors.len() > 0 {
+    authors.map(a => a.name).join(", ")
+  } else {
+    author
+  }
+
   // 1. Cấu hình trang tiêu chuẩn ĐHQG (A4, lề trái 3.0cm đóng gáy, lề phải 2.0cm)
-  set document(title: title-vi, author: author)
+  set document(title: title-vi, author: author-names)
   set page(
     paper: "a4",
     margin: (left: 3.0cm, right: 2.0cm, top: 2.5cm, bottom: 2.5cm),
@@ -125,23 +137,36 @@
 
           #v(1.0cm)
 
-          #text(size: 15pt, weight: "bold", fill: rgb("#0f172a"))[#title-vi]\
-          #v(0.3cm)
-          #text(size: 11.5pt, style: "italic", fill: rgb("#334155"))[#title-en]
+          #text(size: 14.5pt, weight: "bold", fill: rgb("#0f172a"))[#title-vi]\
+          #v(0.25cm)
+          #text(size: 11pt, style: "italic", fill: rgb("#334155"))[#title-en]
 
-          #v(2.0cm)
+          #v(1.0cm)
 
           #align(left)[
             #grid(
-              columns: (4.5cm, 1fr),
+              columns: (4.6cm, 1fr),
               row-gutter: 0.35cm,
-              [*Sinh viên thực hiện:*], [#author],
-              [*Mã số sinh viên:*], [#student-id],
+              [*Nhóm SV thực hiện:*], [
+                #if authors != () and authors.len() > 0 [
+                  #grid(
+                    columns: (3.8cm, 1fr),
+                    row-gutter: 0.22cm,
+                    ..authors.map(a => (
+                      [#a.name],
+                      [MSSV: #if a.id != "" [#a.id] else []]
+                    )).flatten()
+                  )
+                ] else [
+                  #author \
+                  MSSV: #student-id
+                ]
+              ],
               [*Giảng viên hướng dẫn:*], [#advisor]
             )
           ]
 
-          #v(1.5cm)
+          #v(1.0cm)
           #text(size: 11pt, weight: "bold")[#city, #year]
         ]
       ]
@@ -155,16 +180,24 @@
   // ============================================================================
   [
     #heading(level: 1, numbering: none)[LỜI CAM ĐOAN]
-    Tôi xin cam đoan rằng công trình nghiên cứu *"#title-vi"* là kết quả học tập và nghiên cứu độc lập của riêng tôi dưới sự hướng dẫn khoa học của #advisor.
+    Chúng tôi xin cam đoan rằng công trình nghiên cứu *"#title-vi"* là kết quả học tập và nghiên cứu nghiêm túc của nhóm chúng tôi dưới sự hướng dẫn khoa học của #advisor.
 
     Toàn bộ số liệu thực nghiệm được trích xuất và đo lường trực tiếp từ bộ dữ liệu công chuẩn quốc tế IEEE-CIS Fraud Detection Dataset. Các kết quả phân tích số liệu, mô hình toán học Mondrian Conformal Prediction và kiến trúc phân loại rủi ro 4 tầng Fast-Fail được xây dựng và kiểm chứng thực tế trong mã nguồn dự án. Các tài liệu tham khảo, lý thuyết kế thừa đều được trích dẫn nguồn gốc đầy đủ, minh bạch và trung thực theo đúng quy định liêm chính học thuật của Trường Đại học Văn Hiến.
 
-    #v(1.5cm)
+    #v(1.0cm)
     #align(right)[
       #city, ngày 03 tháng 11 năm #year\
-      *Sinh viên cam đoan*\
-      #v(2.0cm)
-      *#author*
+      *Nhóm sinh viên cam đoan*\
+      #v(0.3cm)
+      #text(style: "italic", size: 10pt)[(Ký và ghi rõ họ tên)]\
+      #v(0.8cm)
+      #grid(
+        columns: (1fr, 1fr),
+        row-gutter: 0.7cm,
+        align: center,
+        [*Vũ Tuấn Huy*], [*Hoàng Văn Tuấn*],
+        [*Nguyễn Hoàng Trung*], [*Trần Gia Khang*]
+      )
     ]
   ]
 
@@ -175,15 +208,23 @@
   // ============================================================================
   [
     #heading(level: 1, numbering: none)[LỜI CẢM ƠN]
-    Trước tiên, tôi xin bày tỏ lòng biết ơn sâu sắc nhất tới *#advisor*, người đã dành nhiều thời gian tận tâm định hướng nghiên cứu, chỉ bảo phương pháp luận khoa học và tạo mọi điều kiện thuận lợi nhất để tôi hoàn thành đề tài khóa luận này.
+    Trước tiên, chúng tôi xin bày tỏ lòng biết ơn sâu sắc nhất tới *#advisor*, người đã dành nhiều thời gian tận tâm định hướng nghiên cứu, chỉ bảo phương pháp luận khoa học và tạo mọi điều kiện thuận lợi nhất để nhóm chúng tôi hoàn thành đề tài khóa luận này.
 
-    Tôi xin chân thành cảm ơn toàn thể Quý Thầy Cô tại *#faculty* - Trường Đại học Văn Hiến đã truyền đạt những nền tảng tri thức chuyên môn quý báu về Khoa học Dữ liệu, Hệ thống Thông tin Phân tán và Quản trị Rủi ro trong suốt những năm tháng đại học.
+    Chúng tôi xin chân thành cảm ơn toàn thể Quý Thầy Cô tại *#faculty* - Trường Đại học Văn Hiến đã truyền đạt những nền tảng tri thức chuyên môn quý báu về Khoa học Dữ liệu, Hệ thống Thông tin Phân tán và Quản trị Rủi ro trong suốt những năm tháng đại học.
 
-    Cuối cùng, con xin gửi lời cảm ơn vô hạn đến Gia đình và Bạn bè đã luôn là điểm tựa tinh thần vững chắc, động viên và đồng hành cùng tôi trên con đường học tập và nghiên cứu khoa học.
+    Cuối cùng, chúng tôi xin gửi lời cảm ơn vô hạn đến Gia đình và Bạn bè đã luôn là điểm tựa tinh thần vững chắc, động viên và đồng hành cùng các thành viên trong nhóm trên con đường học tập và nghiên cứu khoa học.
 
-    #v(1.5cm)
+    #v(1.2cm)
     #align(right)[
-      *#author*
+      *Tập thể nhóm sinh viên thực hiện*\
+      #v(0.4cm)
+      #grid(
+        columns: (1fr, 1fr),
+        row-gutter: 0.4cm,
+        align: center,
+        [Vũ Tuấn Huy], [Hoàng Văn Tuấn],
+        [Nguyễn Hoàng Trung], [Trần Gia Khang]
+      )
     ]
   ]
 
