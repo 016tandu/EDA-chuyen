@@ -11,5 +11,6 @@
 | 2026-11-03 | master | `705d80af0ff263e30d7a88ce4fe33073a0dbaacf` | feat(conformal): triển khai động cơ Mondrian Conformal Prediction và tối ưu hóa chi phí 3-way triage |
 | 2026-11-03 | master | `d9cbce204f73db8a03ebdf534574fae94c43d29d` | feat(api): xây dựng API 4 tầng Fast-Fail, bộ kiểm thử tự động Stage 3 và đạt 100% Acceptance Criteria |
 | 2026-11-03 | master | `872433830055332f25d57c221bf1662fd9fa9698` | feat(dashboard): triển khai Dual-View Web Dashboard, Telemetry thời gian thực và xác thực 100% Acceptance Criteria Stage 4 |
+| 2026-11-12 | master | `6029744c8cb1d2c6c06a38e8ec4347c61f224976` | feat(thesis): tái cấu trúc 6 chương, gộp Ch2 & Ch4, mở rộng Ch3 phương pháp luận HTTT, chuẩn hóa tên đề tài và hoàn thành 100% Acceptance Criteria Stage 5 |
 
 
