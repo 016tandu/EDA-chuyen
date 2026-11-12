@@ -10,7 +10,7 @@
   author: "",
   student-id: "",
   advisor: "",
-  faculty: "KHOA HỆ THỐNG THÔNG TIN",
+  faculty: "KHOA HỆ THỐNG THÔNG TIN", 
   major: "HỆ THỐNG THÔNG TIN",
   city: "TP. HỒ CHÍ MINH",
   year: "2026",
@@ -28,7 +28,7 @@
         #set text(size: 9pt, fill: luma(100), font: "Times New Roman")
         #grid(
           columns: (1fr, auto),
-          align(left)[*Khóa Luận Tốt Nghiệp:* Khung Định Chuẩn Bất Định Conformal],
+          align(left)[*Khóa Luận Tốt Nghiệp:* Khung Định Chuẩn Conformal Cổng Thanh Toán],
           align(right)[*Ngành Hệ thống Thông tin*]
         )
         #line(length: 100%, stroke: 0.5pt + luma(180))
@@ -94,8 +94,7 @@
         inset: 1.5cm
       )[
         #align(center)[
-          #text(size: 12pt, weight: "bold")[ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH]\
-          #text(size: 12pt, weight: "bold")[TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN]\
+          #text(size: 12pt, weight: "bold")[TRƯỜNG ĐẠI HỌC VĂN HIẾN]\
           #text(size: 11pt, weight: "bold")[#faculty]
           
           #v(0.8cm)
@@ -113,7 +112,7 @@
                 *\[PLACEHOLDER LOGO\]*\
                 #v(2pt)
                 (Chèn logo.png\
-                Đại học Quốc gia)
+                Đại học Văn Hiến)
               ]
             ]
           ]
@@ -157,7 +156,7 @@
     #heading(level: 1, numbering: none)[LỜI CAM ĐOAN]
     Tôi xin cam đoan rằng công trình nghiên cứu *"#title-vi"* là kết quả học tập và nghiên cứu độc lập của riêng tôi dưới sự hướng dẫn khoa học của #advisor.
 
-    Toàn bộ số liệu thực nghiệm được trích xuất và đo lường trực tiếp từ bộ dữ liệu công chuẩn quốc tế IEEE-CIS Fraud Detection Dataset. Các kết quả phân tích số liệu, mô hình toán học Mondrian Conformal Prediction và kiến trúc phân loại rủi ro 4 tầng Fast-Fail được xây dựng và kiểm chứng thực tế trong mã nguồn dự án. Các tài liệu tham khảo, lý thuyết kế thừa đều được trích dẫn nguồn gốc đầy đủ, minh bạch và trung thực theo đúng quy định liêm chính học thuật của Đại học Quốc gia.
+    Toàn bộ số liệu thực nghiệm được trích xuất và đo lường trực tiếp từ bộ dữ liệu công chuẩn quốc tế IEEE-CIS Fraud Detection Dataset. Các kết quả phân tích số liệu, mô hình toán học Mondrian Conformal Prediction và kiến trúc phân loại rủi ro 4 tầng Fast-Fail được xây dựng và kiểm chứng thực tế trong mã nguồn dự án. Các tài liệu tham khảo, lý thuyết kế thừa đều được trích dẫn nguồn gốc đầy đủ, minh bạch và trung thực theo đúng quy định liêm chính học thuật của Trường Đại học Văn Hiến.
 
     #v(1.5cm)
     #align(right)[
@@ -175,9 +174,9 @@
   // ============================================================================
   [
     #heading(level: 1, numbering: none)[LỜI CẢM ƠN]
-    Trước tiên, tôi xin bày tỏ lòng biết ơn sâu sắc nhất tới Thầy/Cô *#advisor*, người đã dành nhiều thời gian tận tâm định hướng nghiên cứu, chỉ bảo phương pháp luận khoa học và tạo mọi điều kiện thuận lợi nhất để tôi hoàn thành đề tài khóa luận này.
+    Trước tiên, tôi xin bày tỏ lòng biết ơn sâu sắc nhất tới *#advisor*, người đã dành nhiều thời gian tận tâm định hướng nghiên cứu, chỉ bảo phương pháp luận khoa học và tạo mọi điều kiện thuận lợi nhất để tôi hoàn thành đề tài khóa luận này.
 
-    Tôi xin chân thành cảm ơn toàn thể Quý Thầy Cô tại *#faculty* - Trường Đại học Công nghệ Thông tin, Đại học Quốc gia TP. Hồ Chí Minh đã truyền đạt những nền tảng tri thức chuyên môn quý báu về Khoa học Dữ liệu, Hệ thống Thông tin Phân tán và Quản trị Rủi ro trong suốt những năm tháng đại học.
+    Tôi xin chân thành cảm ơn toàn thể Quý Thầy Cô tại *#faculty* - Trường Đại học Văn Hiến đã truyền đạt những nền tảng tri thức chuyên môn quý báu về Khoa học Dữ liệu, Hệ thống Thông tin Phân tán và Quản trị Rủi ro trong suốt những năm tháng đại học.
 
     Cuối cùng, con xin gửi lời cảm ơn vô hạn đến Gia đình và Bạn bè đã luôn là điểm tựa tinh thần vững chắc, động viên và đồng hành cùng tôi trên con đường học tập và nghiên cứu khoa học.
 
@@ -208,7 +207,7 @@
     #heading(level: 1, numbering: none)[ABSTRACT]
     In the era of digital payments, online credit card fraud incurs billions of dollars in losses annually. Conventional machine learning fraud detection systems rely on point-probability estimates coupled with a rigid binary classification threshold (e.g., $p >= 0.5$). This standard approach exhibits two fundamental limitations: (1) Inability to mathematically quantify prediction uncertainty for borderline transactions; and (2) Disregard for asymmetric financial costs (the loss from missed fraud significantly outweighs the friction cost of a two-factor authentication challenge).
 
-    This graduation thesis presents an *Adaptive Cost-Sensitive Conformal Calibration Framework* for real-time payment fraud triage. By incorporating *Mondrian Split Conformal Prediction*, the framework produces mathematically guaranteed prediction sets under a prescribed coverage level ($1 - alpha$). These prediction sets are subsequently mapped into an optimal 3-way triage mechanism (Automated Approve, Step-Up 2FA Challenge, and Immediate Block) via an empirical cost minimization matrix. The production system is engineered under Clean Architecture with a 4-layer Fast-Fail pipeline (Schema #sym.arrow.r Security Rules #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML).
+    This graduation thesis presents an *Adaptive Cost-Sensitive Conformal Calibration Framework* for real-time fraud triage in e-commerce payment gateways. By incorporating *Mondrian Split Conformal Prediction*, the framework produces mathematically guaranteed prediction sets under a prescribed coverage level ($1 - alpha$). These prediction sets are subsequently mapped into an optimal 3-way triage mechanism (Automated Approve, Step-Up 2FA Challenge, and Immediate Block) via an empirical cost minimization matrix. The production system is engineered under Clean Architecture with a 4-layer Fast-Fail pipeline (Schema #sym.arrow.r Security Rules #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML).
 
     Empirical benchmarks on 590,540 real-world transactions from the benchmark IEEE-CIS Fraud Detection dataset demonstrate that our proposed framework cuts financial losses from \$392,641.78 down to \$21,456.57 USD (*a 94.54% reduction*), intercepts *96.13%* of all fraudulent transactions, and sustains a $p_99$ tail latency of *27.57ms*, well within high-throughput industrial SLAs.
 

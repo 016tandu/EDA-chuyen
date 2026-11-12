@@ -1,10 +1,10 @@
 // ==============================================================================
-// CHƯƠNG 5: THỰC NGHIỆM, ĐÁNH GIÁ & PHÂN TÍCH KẾT QUẢ
+// CHƯƠNG 4: THỰC NGHIỆM, ĐÁNH GIÁ & PHÂN TÍCH KẾT QUẢ
 // ==============================================================================
 
-= CHƯƠNG 5: THỰC NGHIỆM, ĐÁNH GIÁ & PHÂN TÍCH KẾT QUẢ
+= CHƯƠNG 4: THỰC NGHIỆM, ĐÁNH GIÁ & PHÂN TÍCH KẾT QUẢ
 
-== 5.1. Thiết lập môi trường thực nghiệm và Tiền xử lý dữ liệu
+== 4.1. Thiết lập môi trường thực nghiệm và Tiền xử lý dữ liệu
 Toàn bộ các thực nghiệm trong đề tài được tiến hành trên môi trường máy tính Windows 11 với bộ xử lý đa nhân, trình quản lý môi trường `uv` và các thư viện tính toán khoa học hiệu năng cao: Polars 2.0+, LightGBM 4.7+, Scikit-Learn 1.7+, PyArrow 25.0+.
 
 Bộ dữ liệu chuẩn IEEE-CIS Fraud Detection gồm 590,540 dòng và 434 thuộc tính ban đầu (kích thước file CSV thô là 483 MB). Để khắc phục nguy cơ cạn kiệt bộ nhớ RAM và tăng tốc độ xử lý, chúng tôi đã xây dựng pipeline tiền xử lý và nén sang định dạng chuẩn công nghiệp Apache Parquet với thuật toán nén `zstd`. Kích thước tệp sau khi nén giảm từ 483 MB xuống còn *69.6 MB* (tỷ lệ tiết kiệm dung lượng lưu trữ đạt *89%*), giúp tốc độ nạp dữ liệu vào bộ nhớ chỉ mất $0.85$ giây.
@@ -16,7 +16,7 @@ Bộ dữ liệu chuẩn IEEE-CIS Fraud Detection gồm 590,540 dòng và 434 th
 
 Đặc biệt, hệ thống kế thừa kỹ thuật kỹ nghệ đặc trưng Magic UID (`Client_UID = Card_ID + Card_Birth_Day` với `Card_Birth_Day = TransactionDay - D1`), kết hợp các đặc trưng tổng hợp chuẩn hóa số tiền (`amt_to_mean_card1`, `amt_to_std_card1`) và tần suất giao dịch, hình thành vector gồm $440$ đặc trưng tối ưu.
 
-== 5.2. Kết quả mô hình học máy cơ sở (Baseline LightGBM)
+== 4.2. Kết quả mô hình học máy cơ sở (Baseline LightGBM)
 Mô hình đường cơ sở (Baseline) được huấn luyện bằng thuật toán LightGBM với $500$ cây quyết định, tốc độ học $0.05$ và độ sâu tối đa $16$. Khi đánh giá trên tập kiểm thử ngoài thời gian OOT ($94,636$ giao dịch), mô hình đạt các chỉ số phân tách tổng thể:
 - Diện tích dưới đường cong ROC (ROC-AUC): *$0.9108$*.
 - Diện tích dưới đường cong Precision-Recall (PR-AUC): *$0.5454$*.
@@ -27,9 +27,9 @@ Tuy nhiên, nếu áp dụng quy tắc phân loại nhị phân truyền thống
 
 Điều này chứng minh rõ nét rằng một chỉ số ROC-AUC cao (trên 0.91) không đồng nghĩa với việc bảo vệ an toàn dòng tiền cho ngân hàng nếu thiếu cơ chế kiểm soát rủi ro chi phí bất đối xứng.
 
-== 5.3. Kết quả định chuẩn Mondrian Conformal Prediction
+== 4.3. Kết quả định chuẩn Mondrian Conformal Prediction
 Áp dụng thuật toán Mondrian Conformal Prediction tại mức ý nghĩa danh nghĩa $alpha = 0.05$ (độ tin cậy toán học mong đợi $1 - alpha = 95.0%$), hệ thống tính toán được các giá trị phân vị thực nghiệm trên tập hiệu chuẩn:
-$ hat(q)_0 = 0.0934, quad hat(q)_1 = 0.9995 $
+$ hat(q)_0 = 0.0545, quad hat(q)_1 = 0.9926 $
 
 Khi kiểm chứng độc lập trên $94,636$ giao dịch của tập kiểm thử OOT, tỷ lệ bao phủ thực nghiệm (Empirical Coverage) thu được như sau:
 - *Độ phủ trên lớp giao dịch hợp lệ ($Y = 0$):* *94.27%* (sai số chỉ 0.73% so với mức lý thuyết 95.0%).
@@ -37,8 +37,8 @@ Khi kiểm chứng độc lập trên $94,636$ giao dịch của tập kiểm th
 
 Kết quả này khẳng định khung Mondrian đã thành công trong việc bảo vệ độ phủ cục bộ của lớp thiểu số (gian lận), hoàn toàn không bị chi phối hay lấn át bởi lớp đa số hợp lệ.
 
-== 5.4. Đánh giá hiệu quả kinh tế của cơ chế phân loại 3 ngã rẽ (3-Way Triage)
-Với cặp ngưỡng tối ưu chi phí $tau_1^ast = 0.0050$ và $tau_2^ast = 0.9000$ tìm được từ thuật toán Grid Search trên tập hiệu chuẩn, cơ chế phân loại 3 ngã rẽ đã tạo ra sự chuyển dịch ngoạn mục trên tập kiểm thử OOT:
+== 4.4. Đánh giá hiệu quả kinh tế của cơ chế phân loại 3 ngã rẽ (3-Way Triage)
+Với cặp ngưỡng tối ưu chi phí $tau_1^* = 0.0050$ và $tau_2^* = 0.9000$ tìm được từ thuật toán Grid Search trên tập hiệu chuẩn, cơ chế phân loại 3 ngã rẽ đã tạo ra sự chuyển dịch ngoạn mục trên tập kiểm thử OOT:
 
 #v(0.2cm)
 
@@ -65,7 +65,7 @@ Với cặp ngưỡng tối ưu chi phí $tau_1^ast = 0.0050$ và $tau_2^ast = 0
 
 Nhờ cơ chế định tuyến vùng bất định vào luồng xác thực 2 bước (Step-Up 2FA), hệ thống đã bắt giữ được *3,243 trên tổng số 3,370 giao dịch gian lận* (chiếm tỷ lệ phát hiện 96.13%), giúp cứu vãn hơn *371,185 USD* tổn thất mà không làm gia tăng tỷ lệ chặn nhầm khách hàng trung thành.
 
-== 5.5. Đánh giá hiệu năng và Cam kết độ trễ dịch vụ (Latency SLA Benchmark)
+== 4.5. Đánh giá hiệu năng và Cam kết độ trễ dịch vụ (Latency SLA Benchmark)
 Quy trình kiểm thử hiệu năng tự động trên chuỗi giao dịch tải thực tế cho thấy hệ thống đáp ứng xuất sắc các tiêu chuẩn vận hành công nghiệp:
 
 #v(0.2cm)
@@ -89,7 +89,7 @@ Quy trình kiểm thử hiệu năng tự động trên chuỗi giao dịch tả
   caption: [Bảng số liệu kiểm chuẩn hiệu năng độ trễ thực tế của hệ thống],
 ) <tab:latency_benchmarks>
 
-== 5.6. Nghiên cứu bóc tách thành phần (Ablation Study)
+== 4.6. Nghiên cứu bóc tách thành phần (Ablation Study)
 Để chứng minh một cách khoa học đóng góp định lượng của từng thành phần trong khung giải pháp đề xuất, chúng tôi tiến hành thực nghiệm bóc tách (Ablation Study) qua 4 phiên bản cấu hình hệ thống:
 
 #v(0.2cm)

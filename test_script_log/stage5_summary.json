@@ -1,0 +1,60 @@
+{
+  "stage": "STAGE 5 - ACADEMIC RESEARCH THESIS (TYPST)",
+  "timestamp": "2026-11-12 20:21:30",
+  "final_verdict": "CHẤP THUẬN TOÀN BỘ (ACCEPTANCE PASSED)",
+  "passed": true,
+  "results": {
+    "AC-1": {
+      "status": "PASS",
+      "checks": [
+        [
+          "Placeholder Logo trường",
+          true
+        ],
+        [
+          "Đại học Quốc gia",
+          true
+        ],
+        [
+          "Lời cam đoan",
+          true
+        ],
+        [
+          "Lời cảm ơn",
+          true
+        ],
+        [
+          "Tóm tắt tiếng Việt",
+          true
+        ],
+        [
+          "Tóm tắt tiếng Anh (Abstract)",
+          true
+        ],
+        [
+          "Bảng thuật ngữ",
+          true
+        ],
+        [
+          "Mục lục tự động (Outline)",
+          true
+        ]
+      ]
+    },
+    "AC-2": {
+      "status": "PASS"
+    },
+    "AC-3": {
+      "status": "PASS"
+    },
+    "AC-4": {
+      "status": "PASS"
+    },
+    "AC-5": {
+      "status": "PASS",
+      "exit_code": 0,
+      "compile_time_s": 0.34,
+      "pdf_size_kb": 697.7
+    }
+  }
+}
