@@ -152,12 +152,14 @@ Kết quả bóc tách chứng minh rằng:
 #pagebreak()
 
 == 4.9. Hướng mở rộng sang Ví điện tử quốc nội và Cổng thanh toán Blockchain Web3
-Theo định hướng phát triển của các hệ thống thanh toán hiện đại, khung định chuẩn phân loại rủi ro Conformal 3 ngã rẽ hoàn toàn có thể được mở rộng sang hai hệ sinh thái thanh toán mới nổi:
+Theo định hướng phát triển của các hệ thống thanh toán hiện đại, kiến trúc hệ thống phòng thủ gian lận đa tầng với cơ chế phân loại rủi ro Conformal 3 ngã rẽ hoàn toàn có thể được mở rộng sang hai hệ sinh thái thanh toán mới nổi:
 
 === 4.9.1. Tích hợp Ví điện tử quốc nội (ZaloPay, MoMo) qua mã VietQR
 Tại thị trường Việt Nam, xu hướng thanh toán không dùng tiền mặt đang dịch chuyển mạnh mẽ từ quẹt thẻ quốc tế sang các ví điện tử (ZaloPay, MoMo) và quét mã VietQR động:
 - Khi người dùng quét mã VietQR trên cổng thương mại điện tử, ứng dụng thanh toán sẽ gửi yêu cầu thẩm định trước (Pre-checkout Risk Query) đến Fraud Engine.
 - Thay vì gửi mã SMS OTP tốn kém chi phí viễn thông ($0.05$ USD), tầng giữa (Step-Up Challenge) có thể được thay thế bằng *Xác thực Sinh trắc học Không ma sát (Biometric FaceID / Vân tay)* tích hợp ngay trên ứng dụng ZaloPay. Điều này vừa giúp triệt tiêu chi phí gửi tin nhắn SMS, vừa loại bỏ hoàn toàn ma sát nhập liệu của người dùng.
+
+#pagebreak()
 
 === 4.9.2. Cổng thanh toán tiền mã hóa và Hợp đồng thông minh (Web3 Blockchain Gateway)
 Trong các giao dịch tài chính phi tập trung (Decentralized Finance - DeFi) hoặc cổng thanh toán bằng tiền mã hóa (Crypto / Stablecoin USDT / USDC), giao dịch một khi đã được xác nhận trên sổ cái chuỗi khối (On-Chain Finality) thì *hoàn toàn không thể đảo ngược (Irreversible)*:

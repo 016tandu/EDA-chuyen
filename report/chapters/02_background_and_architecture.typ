@@ -22,6 +22,8 @@ Một cây quyết định đơn lẻ phân chia không gian đặc trưng $cal(
 $ "Gini"(D) = 1 - sum_(k=0)^1 p_k^2 $
 trong đó $p_k$ là tỷ lệ mẫu thuộc lớp $k$ trong tập dữ liệu tại nút $D$. Tuy nhiên, một cây quyết định đơn lẻ thường có phương sai rất cao (High Variance) và dễ rơi vào tình trạng quá khớp (Overfitting) trên dữ liệu nhiễu.
 
+#pagebreak()
+
 === 2.2.2. Kỹ thuật tập hợp Gradient Boosted Decision Trees (GBDT)
 Để khắc phục hạn chế của cây đơn lẻ, giải thuật *Gradient Boosting Decision Trees (GBDT)* kết hợp một tập hợp gồm $M$ cây quyết định nối tiếp nhau theo nguyên lý học tăng cường (Boosting). Tại mỗi vòng lặp $m in {1, 2, dots, M}$, một cây quyết định mới $h_m(x)$ được huấn luyện để xấp xỉ phần dư (Residual), tức đạo hàm bậc một (Gradient) và đạo hàm bậc hai (Hessian) của hàm mất mát $L(y, hat(y))$:
 $ g_i = frac(partial L(y_i, hat(y)_i^(m-1)), partial hat(y)_i^(m-1)), quad h_i = frac(partial^2 L(y_i, hat(y)_i^(m-1)), partial (hat(y)_i^(m-1))^2) $
@@ -29,6 +31,8 @@ $ g_i = frac(partial L(y_i, hat(y)_i^(m-1)), partial hat(y)_i^(m-1)), quad h_i =
 Hàm dự đoán cuối cùng là tổng tuyến tính có trọng số của toàn bộ $M$ cây:
 $ hat(f)(x) = sum_(m=1)^M eta h_m(x) $
 với $eta in (0, 1]$ là tốc độ học (Learning Rate).
+
+#pagebreak()
 
 === 2.2.3. Tối ưu hóa hiệu năng với LightGBM
 Thuật toán *LightGBM (Light Gradient Boosting Machine)* do Microsoft Research phát triển đã đưa GBDT lên tầm cao mới về hiệu năng tính toán thông qua hai cải tiến đột phá:

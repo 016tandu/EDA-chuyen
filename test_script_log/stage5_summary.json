@@ -1,6 +1,6 @@
 {
   "stage": "STAGE 5 - ACADEMIC RESEARCH THESIS (TYPST)",
-  "timestamp": "2026-11-12 20:39:01",
+  "timestamp": "2026-11-12 20:50:34",
   "final_verdict": "CHẤP THUẬN TOÀN BỘ (ACCEPTANCE PASSED)",
   "passed": true,
   "results": {
@@ -53,8 +53,8 @@
     "AC-5": {
       "status": "PASS",
       "exit_code": 0,
-      "compile_time_s": 0.38,
-      "pdf_size_kb": 708.0
+      "compile_time_s": 0.47,
+      "pdf_size_kb": 711.0
     }
   }
 }

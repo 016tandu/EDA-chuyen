@@ -37,7 +37,7 @@ def build_and_execute_notebook():
     cells.append(new_markdown_cell(
 """# BÁO CÁO PHÂN TÍCH KHÁM PHÁ DỮ LIỆU (EDA) CHUYÊN SÂU
 ## CỔNG THANH TOÁN PHÂN LOẠI RỦI RO GIAN LẬN CONFORMAL (FINTECH IS)
-> **Tên đề tài khoa học:** *"An Adaptive Cost-Sensitive Conformal Calibration Framework for Real-Time Fraud Triage in Distributed Payment Information Systems"*  
+> **Tên đề tài khoa học:** *"Architecting a Multi-Tier Real-Time Fraud Defense System with Conformal Statistical Guarantees for E-Commerce Payment Platforms"*  
 > **Tác giả:** Sinh viên ngành Hệ thống Thông tin (HTTT)  
 > **Nguồn dữ liệu:** Vesta Corporation & IEEE Computational Intelligence Society (IEEE-CIS)  
 > **Mục tiêu nghiên cứu:** Khám phá cấu trúc dữ liệu thanh toán 590.540 dòng, giải mã các đặc trưng ẩn danh (C, D, M, V), chứng minh thực nghiệm hiện tượng mất cân bằng nhãn nghiêm trọng (Class Imbalance), trôi dạt dữ liệu theo thời gian (Concept Drift) và hiện thực hóa kỹ nghệ định danh khách hàng Magic UID.

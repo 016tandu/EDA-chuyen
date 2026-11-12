@@ -18,7 +18,7 @@ Nhằm giải quyết bài toán trên, các mô hình học máy (Machine Learn
 #pagebreak()
 
 == 1.2. Mục tiêu nghiên cứu và Câu hỏi nghiên cứu (Research Questions)
-Đề tài khóa luận tập trung nghiên cứu và hiện thực hóa một khung định chuẩn thích ứng dựa trên lý thuyết Dự đoán Conformal (Conformal Prediction) kết hợp ma trận chi phí bất đối xứng để xây dựng cơ chế phân loại rủi ro 3 ngã rẽ (*3-Way Triage: Phê duyệt - Thử thách OTP - Chặn đứng*) trong hệ thống thông tin cổng thanh toán thương mại điện tử thời gian thực.
+Đề tài khóa luận tập trung nghiên cứu, thiết kế kiến trúc và hiện thực hóa một hệ thống phòng thủ gian lận đa tầng với độ bảo đảm toán học Conformal (Conformal Prediction) kết hợp tối ưu hóa ma trận chi phí bất đối xứng để xây dựng cơ chế phân loại rủi ro 3 ngã rẽ (*3-Way Triage: Phê duyệt - Thử thách OTP - Chặn đứng*) trong hệ thống thông tin cổng thanh toán thương mại điện tử thời gian thực.
 
 Khóa luận được dẫn dắt bởi bốn câu hỏi nghiên cứu khoa học chính:
 - *$"RQ"_1$ (Về tính bảo đảm toán học):* Làm thế nào để mở rộng khung lý thuyết Mondrian Split Conformal Prediction nhằm cung cấp các tập nhãn dự đoán có bảo đảm độ phủ toán học nghiêm ngặt ($1 - alpha$) đối với bài toán dữ liệu gian lận có độ mất cân bằng lớp cực đoan (imbalanced fraud data)?

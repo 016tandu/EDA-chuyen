@@ -28,7 +28,7 @@
         #set text(size: 9pt, fill: luma(100), font: "Times New Roman")
         #grid(
           columns: (1fr, auto),
-          align(left)[*Khóa Luận Tốt Nghiệp:* Khung Định Chuẩn Conformal Cổng Thanh Toán],
+          align(left)[*Khóa Luận Tốt Nghiệp:* Hệ Thống Phòng Thủ Gian Lận Đa Tầng Conformal],
           align(right)[*Ngành Hệ thống Thông tin*]
         )
         #line(length: 100%, stroke: 0.5pt + luma(180))
@@ -208,7 +208,7 @@
     #heading(level: 1, numbering: none)[ABSTRACT]
     In the era of digital payments, online credit card fraud incurs billions of dollars in losses annually. Conventional machine learning fraud detection systems rely on point-probability estimates coupled with a rigid binary classification threshold (e.g., $p >= 0.5$). This standard approach exhibits two fundamental limitations: (1) Inability to mathematically quantify prediction uncertainty for borderline transactions; and (2) Disregard for asymmetric financial costs (the loss from missed fraud significantly outweighs the friction cost of a two-factor authentication challenge).
 
-    This graduation thesis presents an *Adaptive Cost-Sensitive Conformal Calibration Framework* for real-time fraud triage in e-commerce payment gateways. By incorporating *Mondrian Split Conformal Prediction*, the framework produces mathematically guaranteed prediction sets under a prescribed coverage level ($1 - alpha$). These prediction sets are subsequently mapped into an optimal 3-way triage mechanism (Automated Approve, Step-Up 2FA Challenge, and Immediate Block) via an empirical cost minimization matrix. The production system is engineered under Clean Architecture with a 4-layer Fast-Fail pipeline (Schema #sym.arrow.r Security Rules #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML).
+    This graduation thesis presents an architectural design and implementation of a *Multi-Tier Real-Time Fraud Defense System with Conformal Statistical Guarantees* for e-commerce payment platforms. By incorporating *Mondrian Split Conformal Prediction*, the framework produces mathematically guaranteed prediction sets under a prescribed coverage level ($1 - alpha$). These prediction sets are subsequently mapped into an optimal 3-way triage mechanism (Automated Approve, Step-Up 2FA Challenge, and Immediate Block) via an empirical cost minimization matrix. The production system is engineered under Clean Architecture with a 4-layer Fast-Fail pipeline (Schema #sym.arrow.r Security Rules #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML).
 
     Empirical benchmarks on 590,540 real-world transactions from the benchmark IEEE-CIS Fraud Detection dataset demonstrate that our proposed framework cuts financial losses from \$392,641.78 down to \$21,456.57 USD (*a 94.54% reduction*), intercepts *96.13%* of all fraudulent transactions, and sustains a $p_99$ tail latency of *27.57ms*, well within high-throughput industrial SLAs.
 

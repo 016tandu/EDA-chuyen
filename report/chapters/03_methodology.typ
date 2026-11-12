@@ -71,6 +71,8 @@ $ hat(q)_1 = "Quantile"(frac(ceil((n_1 + 1)(1 - alpha)), n_1), {s(x_i, 1) : (x_i
 
 Khác với tứ phân vị (Quartiles) vốn chỉ chia dữ liệu thành các phần $25\%, 50\%, 75\%$ mà không có bảo đảm xác suất, phân vị Conformal sử dụng bậc phân vị hiệu chỉnh $frac(ceil((n + 1)(1 - alpha)), n)$. Phân vị này được chứng minh bằng định lý toán học bảo đảm rằng trên bất kỳ giao dịch mới nào trong tương lai, xác suất sai số không vượt quá mức $alpha = 5\%$.
 
+#pagebreak()
+
 === 3.3.2. Tại sao bắt buộc phải sử dụng HAI phân vị (Mondrian)?
 Trong dữ liệu gian lận, tỷ lệ mất cân bằng cực kỳ lớn ($96.52\%$ hợp lệ vs $3.48\%$ gian lận). Nếu sử dụng phương pháp Split Conformal thông thường (chỉ tính duy nhất một phân vị chung $hat(q)$ trên toàn bộ tập hiệu chuẩn), ngưỡng $hat(q)$ sẽ hoàn toàn bị chi phối bởi lớp đa số hợp lệ. Khi đó, mô hình vẫn đạt độ phủ biên tổng thể $95\%$, nhưng độ phủ thực tế trên lớp gian lận bị sụp đổ xuống dưới $70\%$.
 
