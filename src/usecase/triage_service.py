@@ -32,6 +32,12 @@ class BlockingRuleError(Exception):
         super().__init__(message)
 
 
+class InvalidModelFeature(ValueError):
+    def __init__(self, feature: str, message: str):
+        self.feature = feature
+        super().__init__(message)
+
+
 class PaymentTriageService:
     def __init__(
         self,
@@ -95,19 +101,29 @@ class PaymentTriageService:
             data_dict["card6"] = pd.Categorical([req.card6])
         if req.p_emaildomain:
             data_dict["P_emaildomain"] = pd.Categorical([req.p_emaildomain])
+        if req.device_info and "DeviceInfo" in self.categorical_features:
+            data_dict["DeviceInfo"] = pd.Categorical([req.device_info])
 
         # 3. Gộp các đặc trưng bổ sung (nếu có)
         if req.extra_features:
             for k, v in req.extra_features.items():
                 if k in data_dict:
+                    if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float, str))):
+                        raise InvalidModelFeature(k, "Giá trị phải là số, chuỗi hoặc null.")
                     if k in self.categorical_features:
                         data_dict[k] = pd.Categorical([v])
                     else:
-                        data_dict[k] = np.array([v], dtype=np.float32)
+                        try:
+                            with np.errstate(over="raise"):
+                                data_dict[k] = np.array([v], dtype=np.float32)
+                        except (ValueError, OverflowError, FloatingPointError) as error:
+                            raise InvalidModelFeature(k, "Đặc trưng này cần giá trị số.") from error
+                        if v is not None and not np.isfinite(data_dict[k][0]):
+                            raise InvalidModelFeature(k, "Đặc trưng này cần giá trị số hữu hạn.")
 
         return pd.DataFrame(data_dict)
 
-    def process_transaction(self, req: CheckoutRequest) -> TriageResponse:
+    def process_transaction(self, req: CheckoutRequest, feature_row: Optional[pd.DataFrame] = None) -> TriageResponse:
         t_start = time.perf_counter()
         card_id = self._build_card_id(req)
 
@@ -150,15 +166,17 @@ class PaymentTriageService:
                 layer_reached="LAYER_3_CACHE",
                 cache_hit=True,
                 latency_ms=round(elapsed_ms, 2),
-                message="[IDEMPOTENCY] Kết quả giao dịch đã được xử lý trước đó, tái sử dụng tức thì.",
-                reason_codes=["IDEMPOTENT_REPLAY_SUCCESS"]
+                message=cached_res["message"],
+                reason_codes=["IDEMPOTENT_REPLAY_SUCCESS"],
+                decision_thresholds=cached_res.get("decision_thresholds"),
+                feature_contributions=cached_res.get("feature_contributions", [])
             )
 
 
         # -------------------------------------------------------------
         # LAYER 4: CONFORMAL AI INFERENCE (Độ trễ p99 < 30ms)
         # -------------------------------------------------------------
-        X_row = self._prepare_feature_row(req, card_id)
+        X_row = feature_row if feature_row is not None else self._prepare_feature_row(req, card_id)
         fraud_prob = float(self.model.predict(X_row)[0])
 
         # Phân loại 3 ngã rẽ Conformal
@@ -174,29 +192,52 @@ class PaymentTriageService:
 
         reasons = []
         if decision_enum == TriageDecision.APPROVE:
-            msg = "Giao dịch an toàn, duyệt tự động không độ trễ."
+            msg = "Điểm LightGBM dưới ngưỡng duyệt của chính sách."
             reasons.append("CONFORMAL_PROVABLY_SAFE")
         elif decision_enum == TriageDecision.STEP_UP_2FA:
-            msg = "Giao dịch rơi vào vùng bất định Conformal, kích hoạt xác thực 2 bước (OTP/Sinh trắc học)."
+            msg = "Điểm LightGBM nằm giữa ngưỡng duyệt và ngưỡng chặn, yêu cầu xác thực OTP."
             reasons.append("CONFORMAL_UNCERTAINTY_TRIAGE")
             reasons.append("STEP_UP_2FA_REQUIRED")
         else:
-            msg = "Phát hiện nguy cơ gian lận cao rõ rệt, từ chối thanh toán tức thì."
+            block_threshold = self.conformal_engine.artifacts.optimal_cost_thresholds["t_block"]
+            msg = (
+                f"Điểm rủi ro LightGBM {fraud_prob:.2%} "
+                f"đạt hoặc vượt ngưỡng chặn {block_threshold:.2%}."
+            )
             reasons.append("CONFORMAL_HIGH_CONFIDENCE_FRAUD")
             reasons.append("TRANSACTION_BLOCKED")
+
+        contributions = []
+        thresholds = None
+        if req.explain:
+            policy = self.conformal_engine.artifacts.optimal_cost_thresholds
+            thresholds = {key: policy[key] for key in ("t_approve", "t_block")}
+            effects = self.model.predict(X_row, pred_contrib=True)[0][:-1]
+            for index in np.argsort(-np.abs(effects))[:5]:
+                if not effects[index]:
+                    continue
+                feature = self.feature_cols[index]
+                value = X_row.iloc[0, index]
+                contributions.append({
+                    "feature": feature,
+                    "value": None if pd.isna(value) else str(value),
+                    "effect": round(float(effects[index]), 4),
+                })
 
         elapsed_ms = (time.perf_counter() - t_start) * 1000.0
 
         response_data = {
             "transaction_id": req.transaction_id,
             "decision": decision_enum.value,
-            "fraud_probability": round(fraud_prob, 4),
+            "fraud_probability": fraud_prob,
             "conformal_set": triage_set.formatted_labels,
             "estimated_cost_usd": round(estimated_cost, 2),
             "layer_reached": "LAYER_4_CONFORMAL_ML",
             "cache_hit": False,
             "latency_ms": round(elapsed_ms, 2),
             "message": msg,
+            "decision_thresholds": thresholds,
+            "feature_contributions": contributions,
             "reason_codes": reasons
         }
 

@@ -1,0 +1,69 @@
+{
+  "demo-4242": {
+    "card1": 12071,
+    "card2": 560,
+    "card3": 150,
+    "card4": "visa",
+    "card6": "credit",
+    "addr1": 330,
+    "addr2": 87,
+    "product_cd": "S",
+    "client_ip": "192.0.2.10",
+    "extra_features": {
+      "D8": 932.0833,
+      "V64": 1,
+      "V80": 1,
+      "V149": 0,
+      "V289": 0,
+      "V294": 0,
+      "V313": 0,
+      "id_01": -25,
+      "id_06": -43,
+      "id_13": 11,
+      "id_33": "1920x1080",
+      "DeviceInfo": "Trident/7.0",
+      "hour_of_day": 2,
+      "amt_to_mean_card1": 0.91686,
+      "amt_to_std_card1": -0.03612
+    }
+  },
+  "demo-4444": {
+    "card1": 12072,
+    "card2": 560,
+    "card3": 150,
+    "card4": "visa",
+    "card6": "credit",
+    "addr1": 330,
+    "addr2": 87,
+    "product_cd": "S",
+    "client_ip": "192.0.2.10",
+    "extra_features": {}
+  },
+  "demo-1881": {
+    "card1": 12073,
+    "card2": 560,
+    "card3": 150,
+    "card4": "visa",
+    "card6": "credit",
+    "addr1": 330,
+    "addr2": 87,
+    "product_cd": "S",
+    "client_ip": "192.0.2.10",
+    "extra_features": {
+      "V156": 4,
+      "V187": 4,
+      "V189": 4,
+      "V198": 4,
+      "V201": 4,
+      "V243": 4,
+      "V244": 4,
+      "V258": 4,
+      "V315": 0,
+      "V323": 0,
+      "V329": 0,
+      "id_02": 181379,
+      "id_31": "mobile safari 11.0",
+      "id_33": "2208x1242"
+    }
+  }
+}

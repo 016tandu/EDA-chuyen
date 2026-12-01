@@ -1,0 +1,147 @@
+:root {
+  --paper: #eef3f3;
+  --ink: #162e35;
+  --muted: #526770;
+  --line: #dce6e7;
+  --violet: #006b62;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.workbench .sidebar { background: #112d34; }
+.workbench .sidebar-foot { border-color: #34535a; color: #b9d3d4; }
+.workbench .nav a { color: #b9d3d4; }
+.workbench .nav a:hover, .workbench .nav a[aria-current] { background: #264951; }
+.workbench .nav span { color: #94e3cf; }
+.workbench .mark, .customer-checkout .brand span { background: #b9f2df; color: #0d5048; }
+.workbench .hero {
+  min-height: 120px;
+  padding: 24px clamp(18px, 3vw, 36px);
+  border-radius: 16px;
+  background: #143b43;
+}
+.workbench .hero::before, .workbench .hero::after { content: none; }
+.workbench .hero h1 { font-size: clamp(1.55rem, 3vw, 2.4rem); letter-spacing: -.035em; }
+.workbench .hero p { color: #c3dddd; }
+.workbench .workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.workbench .card, .customer-checkout .card { padding: clamp(16px, 2.2vw, 25px); }
+.workbench .card-head { margin-bottom: 16px; }
+.workbench .result .card-head { margin: 0; }
+.workbench .result { gap: 15px; }
+.workbench .outcome { padding: 15px; }
+.workbench .outcome strong { font-size: 1.15rem; }
+.workbench .scoreline strong { font-size: 1.75rem; }
+.workbench .icon, .workbench .tag { background: #e4f4f1; color: var(--violet); }
+.workbench .tag.good { color: var(--green); }
+.workbench .tag.warn { color: var(--amber); }
+.workbench .tag.bad { color: var(--red); }
+.workbench .outcome:not(.good, .warn, .bad) { background: #e9f4f2; color: #234d50; border-color: #d7e9e5; }
+.workbench .fact { background: #f0f5f5; }
+.workbench .pipeline li.active { background: #e5f5f1; color: #125c53; border-color: #a8d7cf; }
+.workbench .fill:not(.good, .warn, .bad) { background: #408c86; }
+.workbench .scale { background: #dce6e7; }
+.workbench .scale:has(.pin:not([hidden])) {
+  background: linear-gradient(90deg, #30b98e 0 var(--approve), #f4c379 var(--approve) var(--block), #e7698a var(--block));
+}
+.workbench .pin { background: var(--ink); }
+.workbench .form-grid { gap: 12px; }
+.workbench .sample-hint { margin-bottom: 12px; }
+.workbench .button.primary:hover, .customer-checkout .primary:hover { background: #00564f; }
+.workbench #new-transaction { display: inline-flex; align-items: center; }
+.workbench .button:hover:not(.primary), .customer-checkout .button:hover:not(.primary) {
+  border-color: #a6cbc5;
+  background: #eef7f5;
+}
+.workbench input, .workbench select, .workbench textarea,
+.customer-checkout input, .customer-checkout select, .customer-checkout textarea {
+  border-color: #cbdadb;
+  min-height: 42px;
+}
+.workbench textarea, .customer-checkout textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #cbdadb;
+  border-radius: 8px;
+  color: var(--ink);
+  font: .85rem/1.5 Consolas, monospace;
+  resize: vertical;
+}
+.workbench :focus-visible, .customer-checkout :focus-visible { outline: 3px solid #479a89; outline-offset: 3px; }
+.workbench .feature-input, .customer-checkout .feature-input { margin-top: 12px; }
+.customer-checkout .error-text { color: #982743; font-size: .88rem; }
+.customer-checkout .receipt { background: #143b43; color: #fff; }
+.customer-checkout .receipt p { color: #c3dddd; }
+.customer-checkout .layout { gap: 20px; }
+.customer-checkout .payment-methods { display: grid; gap: 9px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.payment-methods legend { padding: 0 0 9px; color: var(--muted); font-size: .9rem; }
+.customer-checkout .payment-method {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.customer-checkout .payment-method:has(input:checked) { background: #e9f6f2; border-color: #72aa9e; }
+.customer-checkout .payment-method input { width: 18px; min-height: 18px; margin: 0; accent-color: var(--violet); }
+.payment-method small { display: block; color: var(--muted); font-weight: 400; }
+.customer-checkout .payment-actions .primary { width: 100%; min-height: 46px; }
+.customer-checkout .products { display: grid; gap: 8px; }
+.customer-checkout .product {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.customer-checkout .product-price { color: var(--muted); font-size: .9rem; }
+.customer-checkout .product label { flex: 0 0 76px; font-size: .78rem; }
+.customer-checkout .shipping { display: grid; gap: 9px; border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.customer-checkout .shipping legend { padding: 0; font-weight: 650; }
+.customer-checkout #shipping-summary { margin-bottom: 12px; overflow-wrap: anywhere; }
+.customer-checkout #order-items:not(:has(.order-item)) { color: #c3dddd; }
+.customer-checkout .order-item { display: flex; justify-content: space-between; gap: 12px; margin-block: 8px; color: #dfefed; }
+.customer-checkout .receipt-id { margin-top: 10px; font-size: .83rem; }
+.workbench .scenario {
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f1f7f6;
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 650;
+}
+.workbench .scenario:hover, .workbench .scenario[aria-pressed=true] {
+  background: #daf2eb;
+  border-color: #97cfc3;
+  color: #125c53;
+}
+.risk-factors { list-style: none; padding: 0; margin: 8px 0 0; }
+.risk-factors li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: .84rem;
+}
+.effect { flex: none; font-weight: 650; }
+.effect.up { color: #a02c4e; }
+.effect.down { color: #08735b; }
+
+@media (max-width: 900px) {
+  .workbench .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .workbench .hero { min-height: auto; }
+  .workbench .form-grid, .customer-checkout .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workbench .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

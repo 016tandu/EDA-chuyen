@@ -3,8 +3,8 @@ Entrypoint Schemas: Pydantic Data Models (Layer 1 Schema Validation)
 Kiểm tra chặt chẽ định dạng, kiểu dữ liệu, ràng buộc biên trước khi vào các tầng bên dưới.
 """
 
-from typing import Optional, Dict, Any, List
-from pydantic import BaseModel, Field, field_validator
+from typing import Annotated, Optional, Dict, Any, List, Literal
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CheckoutRequest(BaseModel):
@@ -24,6 +24,7 @@ class CheckoutRequest(BaseModel):
     c1: Optional[float] = Field(None, ge=0.0)
     c2: Optional[float] = Field(None, ge=0.0)
     d1: Optional[float] = Field(None, ge=0.0)
+    explain: bool = False
     extra_features: Optional[Dict[str, Any]] = Field(default_factory=dict)
 
     @field_validator("product_cd")
@@ -33,6 +34,39 @@ class CheckoutRequest(BaseModel):
         if clean not in {"W", "C", "R", "H", "S"}:
             raise ValueError(f"Mã sản phẩm [{v}] không hợp lệ. Phải thuộc một trong các mã: W, C, R, H, S.")
         return clean
+
+
+class DemoOrderRequest(BaseModel):
+    items: dict[str, Annotated[int, Field(strict=True, ge=1, le=10)]] = Field(
+        min_length=1, max_length=10
+    )
+    recipient: Annotated[str, Field(min_length=1, max_length=80)]
+    address: Annotated[str, Field(min_length=1, max_length=200)]
+
+    @field_validator("recipient", "address", mode="before")
+    @classmethod
+    def strip_shipping_detail(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+
+class DemoOrderResponse(BaseModel):
+    order_id: str
+    total_cents: int
+
+
+class DemoPaymentRequest(BaseModel):
+    order_id: str
+    payment_method: Literal["demo-4242", "demo-4444", "demo-1881"]
+
+
+class SimulatedPaymentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    transaction_amt: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
+    email: str = Field(min_length=3, max_length=100, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    card_number: str = Field(pattern=r"^[0-9]{13,19}$")
+    card_network: Literal["visa", "mastercard", "discover", "american express"]
+    expiry: str = Field(pattern=r"^(0[1-9]|1[0-2])/\d{2}$")
+    cvv: str = Field(pattern=r"^\d{3,4}$")
 
 
 class TriageResponse(BaseModel):
@@ -46,6 +80,8 @@ class TriageResponse(BaseModel):
     latency_ms: float
     message: str
     reason_codes: List[str] = Field(default_factory=list)
+    decision_thresholds: Optional[Dict[str, float]] = None
+    feature_contributions: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class FastFailErrorResponse(BaseModel):

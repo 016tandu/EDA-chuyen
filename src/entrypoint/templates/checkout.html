@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanh toán mô phỏng</title><link rel="stylesheet" href="/assets/payment/demo.css"></head>
+<body><header><a class="brand" href="/dashboard">◈ Payment Shield</a><a href="/dashboard">Dashboard quản trị →</a></header>
+<main><div class="heading"><span class="eyebrow">PHIÊN THANH TOÁN THỬ</span><h1>Thanh toán đơn hàng</h1><p>Nhập thông tin và gửi yêu cầu để hệ thống kiểm tra rủi ro.</p></div>
+<div class="layout"><section class="panel"><h2>Thông tin thanh toán</h2><form id="payment">
+<label>Số tiền (USD)<input type="number" name="amount" min="0.01" max="1000000" step="0.01" placeholder="200.00" required></label>
+<label>Email nhận thông báo<input type="email" name="email" placeholder="ban@example.com" maxlength="100" required></label>
+<label>Số thẻ demo<input name="card" inputmode="numeric" autocomplete="off" placeholder="13–19 chữ số" maxlength="23" required></label>
+<label>Mạng thẻ<select name="network"><option value="visa">Visa</option><option value="mastercard">Mastercard</option><option value="discover">Discover</option><option value="american express">American Express</option></select></label>
+<div class="two"><label>Ngày hết hạn<input name="expiry" placeholder="12/29" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required></label><label>Mã CVC<input name="cvv" inputmode="numeric" autocomplete="off" placeholder="123" pattern="[0-9]{3,4}" required></label></div>
+<p class="note">Dùng số thẻ giả lập gồm 13–19 chữ số. Một số thẻ demo liên kết với bản ghi kiểm thử IEEE-CIS. Thẻ khác dùng dữ liệu mặc định. Không nhập thông tin thẻ thật.</p>
+<p id="error" class="error" role="alert"></p><button id="submit" class="primary">Thanh toán</button></form></section>
+<aside><section class="panel receipt"><span class="eyebrow">TỔNG THANH TOÁN</span><strong id="total">$0.00</strong><p>USD · Giao dịch mô phỏng</p></section><section class="panel result" id="result" hidden role="status"><h2 id="status"></h2><p id="message"></p><p id="transaction-ref" class="note"></p><a id="detail" class="detail" href="/evidence">Xem kết quả trên dashboard →</a><button id="reset" type="button" class="secondary">Tạo giao dịch mới</button></section>
+<form id="otp-form" class="panel" hidden><h2>Xác thực thanh toán</h2><p class="note">Nhập mã OTP demo <strong>123456</strong>.</p><label>Mã OTP<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><p id="otp-error" class="error" role="alert"></p><button class="primary">Xác nhận</button></form></aside></div></main>
+<script>
+const $ = id => document.getElementById(id), form = $("payment"), otp = $("otp-form");
+const usd = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
+let transactionId = null, busy = false;
+form.amount.addEventListener("input", () => $("total").textContent = usd.format(Number(form.amount.value) || 0));
+function status(title, message) { $("result").hidden = false; $("status").textContent = title; $("message").textContent = message; }
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+  const card = form.card.value.replace(/[ -]/g, "");
+  if (!/^[0-9]{13,19}$/.test(card)) { $("error").textContent = "Số thẻ demo cần có 13–19 chữ số."; return; }
+  $("error").textContent = ""; busy = true; $("submit").disabled = true;
+  try {
+    const response = await fetch("/api/v1/demo/payments", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      transaction_amt:Number(form.amount.value), email:form.email.value.trim(), card_number:card, card_network:form.network.value,
+      expiry:form.expiry.value, cvv:form.cvv.value
+    })});
+    const data = await response.json();
+    if (!response.ok) {
+      if (data.transaction_id) {
+        transactionId = data.transaction_id;
+        $("detail").href = "/evidence?id=" + transactionId;
+        $("transaction-ref").textContent = "Mã giao dịch #" + transactionId;
+        status("Thanh toán bị từ chối", data.message);
+        form.querySelectorAll("input,select,button").forEach(control => control.disabled = true);
+      } else $("error").textContent = data.message || data.detail || "Thông tin thanh toán chưa hợp lệ.";
+      return;
+    }
+    transactionId = data.transaction_id;
+    $("transaction-ref").textContent = "Mã giao dịch #" + transactionId;
+    $("detail").href = "/evidence?id=" + transactionId;
+    form.querySelectorAll("input,select,button").forEach(control => control.disabled = true);
+    if (data.decision === "APPROVE") status("Thanh toán được duyệt", "Yêu cầu thanh toán mô phỏng đã hoàn tất.");
+    if (data.decision === "BLOCK") status("Thanh toán bị từ chối", "Hệ thống đã từ chối yêu cầu thanh toán.");
+    if (data.decision === "STEP_UP_2FA") { status("Cần xác thực thêm", "Nhập mã OTP để hoàn tất thanh toán mô phỏng."); otp.hidden = false; otp.otp.focus(); }
+  } catch { $("error").textContent = "Không kết nối được máy chủ. Vui lòng thử lại."; }
+  finally { busy = false; if (!transactionId) $("submit").disabled = false; }
+});
+otp.addEventListener("submit", async event => {
+  event.preventDefault(); if (busy || !transactionId) return; busy = true;
+  const button = otp.querySelector("button"); button.disabled = true; $("otp-error").textContent = "";
+  try {
+    const response = await fetch("/api/v1/demo/transactions/" + transactionId + "/verify", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transaction_id:transactionId,otp_code:otp.otp.value})});
+    const data = await response.json();
+    if (!response.ok) throw new Error();
+    if (data.verified) { otp.hidden = true; status("Thanh toán được duyệt", "Xác thực OTP mô phỏng thành công."); }
+    else $("otp-error").textContent = "Mã OTP không đúng.";
+  } catch { $("otp-error").textContent = "Chưa thể xác thực. Vui lòng thử lại."; }
+  finally { busy = false; button.disabled = false; }
+});
+$("reset").addEventListener("click", () => { transactionId = null; form.reset(); form.querySelectorAll("input,select,button").forEach(control => control.disabled = false); $("result").hidden = true; otp.hidden = true; $("total").textContent = usd.format(0); form.amount.focus(); });
+</script></body></html>
