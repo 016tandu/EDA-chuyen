@@ -1,0 +1,142 @@
+{
+  "sample_count": 1000,
+  "distinct_artificial_cards": 672,
+  "source_window": "Day >= 150, tập đã xem trong PoC trước",
+  "selection": "1.000 giao dịch đủ card4, card6, P_emaildomain và Card_ID, theo thứ tự thời gian; tính lại lịch sử chỉ trên mẫu được chọn.",
+  "method": "Gán mỗi Card_ID một số thẻ giả lập khác nhau, phát lại tuần tự qua SQLite. Không chứng minh Card_ID tương đương thẻ thật.",
+  "features": {
+    "TransactionAmt": {
+      "match": 1000,
+      "mismatch": 0,
+      "both_missing": 0,
+      "offline_only": 0,
+      "online_only": 0
+    },
+    "log_TransactionAmt": {
+      "match": 1000,
+      "mismatch": 0,
+      "both_missing": 0,
+      "offline_only": 0,
+      "online_only": 0
+    },
+    "card4": {
+      "match": 1000,
+      "mismatch": 0,
+      "both_missing": 0,
+      "offline_only": 0,
+      "online_only": 0
+    },
+    "card6": {
+      "match": 1000,
+      "mismatch": 0,
+      "both_missing": 0,
+      "offline_only": 0,
+      "online_only": 0
+    },
+    "P_emaildomain": {
+      "match": 1000,
+      "mismatch": 0,
+      "both_missing": 0,
+      "offline_only": 0,
+      "online_only": 0
+    },
+    "hour_of_day": {
+      "match": 0,
+      "mismatch": 1000,
+      "both_missing": 0,
+      "offline_only": 1000,
+      "online_only": 0
+    },
+    "day_of_week": {
+      "match": 0,
+      "mismatch": 1000,
+      "both_missing": 0,
+      "offline_only": 1000,
+      "online_only": 0
+    },
+    "card_freq": {
+      "match": 1000,
+      "mismatch": 0,
+      "both_missing": 0,
+      "offline_only": 0,
+      "online_only": 0
+    },
+    "card1_amt_mean": {
+      "match": 0,
+      "mismatch": 530,
+      "both_missing": 470,
+      "offline_only": 530,
+      "online_only": 0
+    },
+    "card1_amt_std": {
+      "match": 0,
+      "mismatch": 356,
+      "both_missing": 644,
+      "offline_only": 356,
+      "online_only": 0
+    },
+    "amt_to_mean_card1": {
+      "match": 0,
+      "mismatch": 530,
+      "both_missing": 470,
+      "offline_only": 530,
+      "online_only": 0
+    },
+    "amt_to_std_card1": {
+      "match": 0,
+      "mismatch": 356,
+      "both_missing": 644,
+      "offline_only": 356,
+      "online_only": 0
+    }
+  },
+  "first_mismatch": {
+    "transaction_id": 3482904,
+    "feature": "hour_of_day"
+  },
+  "score_difference": {
+    "mean_absolute": 0.01232256786050852,
+    "median_absolute": 0.003955404111129434,
+    "max_absolute": 0.3166918137425599,
+    "count_above_0_01": 279
+  },
+  "synthetic_sequence": [
+    {
+      "prior_count": 0,
+      "prior_mean_amount": null,
+      "score": 0.08280754452909375
+    },
+    {
+      "prior_count": 1,
+      "prior_mean_amount": 50.0,
+      "score": 0.08143312193579873
+    },
+    {
+      "prior_count": 2,
+      "prior_mean_amount": 50.0,
+      "score": 0.08143312193579873
+    },
+    {
+      "prior_count": 3,
+      "prior_mean_amount": 50.0,
+      "score": 0.08143312193579873
+    },
+    {
+      "prior_count": 4,
+      "prior_mean_amount": 50.0,
+      "score": 0.08143312193579873
+    },
+    {
+      "prior_count": 5,
+      "prior_mean_amount": 50.0,
+      "score": 0.08143312193579873
+    }
+  ],
+  "limitations": [
+    "Mẫu được lọc và cắt đầu, lịch sử trước mẫu không được đưa vào cả hai luồng.",
+    "Hai giao dịch cùng TransactionDT được offline xem là đồng thời, SQLite phát lại tuần tự.",
+    "Card_ID được ánh xạ giả lập một-một; không xác minh được ngữ nghĩa thẻ IEEE-CIS.",
+    "Điểm offline và online cùng dùng Student; khoảng cách điểm không phải độ chính xác hay kết quả test độc lập.",
+    "Không mô phỏng thời điểm thật, thiết bị, địa chỉ IP hoặc giao dịch có nhãn mới."
+  ]
+}

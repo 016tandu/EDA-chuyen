@@ -1,0 +1,1337 @@
+{
+  "purpose": "Thăm dò và so sánh feature/trọng số, chưa lựa chọn mô hình triển khai.",
+  "windows": {
+    "teacher_training": "Day < 90",
+    "student_training": "90 <= Day < 120",
+    "early_stopping": "120 <= Day < 135",
+    "model_selection": "135 <= Day < 150",
+    "previously_examined_test": "Day >= 150, không dùng trong thí nghiệm này"
+  },
+  "counts": {
+    "student_training": 98027,
+    "early_stopping": 45770,
+    "model_selection": 39533
+  },
+  "selection_fraud": 1299,
+  "feature_sets": {
+    "original": [
+      "TransactionAmt",
+      "log_TransactionAmt",
+      "card4",
+      "card6",
+      "P_emaildomain",
+      "hour_of_day",
+      "day_of_week",
+      "card_freq",
+      "card1_amt_mean",
+      "card1_amt_std",
+      "amt_to_mean_card1",
+      "amt_to_std_card1"
+    ],
+    "without_card1_history": [
+      "TransactionAmt",
+      "log_TransactionAmt",
+      "card4",
+      "card6",
+      "P_emaildomain",
+      "hour_of_day",
+      "day_of_week",
+      "card_freq"
+    ],
+    "observable_current_only": [
+      "TransactionAmt",
+      "log_TransactionAmt",
+      "card4",
+      "card6",
+      "P_emaildomain"
+    ]
+  },
+  "distillation_teacher_weights": [
+    0.0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "method": "Một bộ điểm Teacher ngoài thời gian; target = (1-w)*label + w*teacher_score.",
+  "results": [
+    {
+      "feature_set": "original",
+      "teacher_weight": 0.0,
+      "feature_count": 12,
+      "rounds": 142,
+      "roc_auc": 0.751120848026997,
+      "average_precision": 0.1603069901676915,
+      "brier_score": 0.02973705735797684,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 29078,
+          "flagged_pct": 73.55373991348999,
+          "fraud_flagged": 1203,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 92.60969976905312,
+          "legitimate_flagged": 27875,
+          "legitimate_flagged_pct": 72.90631375215777
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 9687,
+          "flagged_pct": 24.503579288189613,
+          "fraud_flagged": 774,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 59.58429561200924,
+          "legitimate_flagged": 8913,
+          "legitimate_flagged_pct": 23.31171208871685
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 5300,
+          "flagged_pct": 13.406521134242277,
+          "fraud_flagged": 601,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 46.26635873749038,
+          "legitimate_flagged": 4699,
+          "legitimate_flagged_pct": 12.290108280587958
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 2071,
+          "flagged_pct": 5.238661371512408,
+          "fraud_flagged": 387,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 29.79214780600462,
+          "legitimate_flagged": 1684,
+          "legitimate_flagged_pct": 4.4044567662290115
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 681,
+          "flagged_pct": 1.7226114891356588,
+          "fraud_flagged": 199,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 15.319476520400308,
+          "legitimate_flagged": 482,
+          "legitimate_flagged_pct": 1.2606580530417952
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 67,
+          "flagged_pct": 0.16947866339513826,
+          "fraud_flagged": 33,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 2.5404157043879905,
+          "legitimate_flagged": 34,
+          "legitimate_flagged_pct": 0.0889260867290893
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.10338443354502685,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 377,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 29.022324865280986,
+          "legitimate_flagged": 1600,
+          "legitimate_flagged_pct": 4.184757022545378
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.06226377145570635,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 537,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 41.339491916859124,
+          "legitimate_flagged": 3417,
+          "legitimate_flagged_pct": 8.937071716273474
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.03560592588702046,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 722,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 55.58121632024634,
+          "legitimate_flagged": 7185,
+          "legitimate_flagged_pct": 18.79217450436784
+        }
+      ]
+    },
+    {
+      "feature_set": "original",
+      "teacher_weight": 0.25,
+      "feature_count": 12,
+      "rounds": 146,
+      "roc_auc": 0.7565481158667084,
+      "average_precision": 0.15302422952983613,
+      "brier_score": 0.02985009328053761,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 30192,
+          "flagged_pct": 76.37163888397035,
+          "fraud_flagged": 1222,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 94.07236335642803,
+          "legitimate_flagged": 28970,
+          "legitimate_flagged_pct": 75.77025683946226
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 9522,
+          "flagged_pct": 24.086206460425466,
+          "fraud_flagged": 790,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 60.81601231716706,
+          "legitimate_flagged": 8732,
+          "legitimate_flagged_pct": 22.838311450541404
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 4928,
+          "flagged_pct": 12.465535122555838,
+          "fraud_flagged": 585,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 45.03464203233256,
+          "legitimate_flagged": 4343,
+          "legitimate_flagged_pct": 11.358999843071611
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1840,
+          "flagged_pct": 4.654339412642602,
+          "fraud_flagged": 367,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 28.25250192455735,
+          "legitimate_flagged": 1473,
+          "legitimate_flagged_pct": 3.8525919338808388
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 622,
+          "flagged_pct": 1.573369084056358,
+          "fraud_flagged": 187,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 14.395688991531946,
+          "legitimate_flagged": 435,
+          "legitimate_flagged_pct": 1.137730815504525
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 52,
+          "flagged_pct": 0.1315356790529431,
+          "fraud_flagged": 24,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 1.8475750577367205,
+          "legitimate_flagged": 28,
+          "legitimate_flagged_pct": 0.07323324789454412
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.09553704464414232,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 375,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 28.868360277136258,
+          "legitimate_flagged": 1602,
+          "legitimate_flagged_pct": 4.18998796882356
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.05923731328469716,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 527,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 40.56966897613549,
+          "legitimate_flagged": 3427,
+          "legitimate_flagged_pct": 8.963226447664383
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.0348684283241656,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 723,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 55.65819861431871,
+          "legitimate_flagged": 7184,
+          "legitimate_flagged_pct": 18.78955903122875
+        }
+      ]
+    },
+    {
+      "feature_set": "original",
+      "teacher_weight": 0.5,
+      "feature_count": 12,
+      "rounds": 162,
+      "roc_auc": 0.7644441366548675,
+      "average_precision": 0.15318709565070276,
+      "brier_score": 0.029793766534237074,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 30487,
+          "flagged_pct": 77.11785090936687,
+          "fraud_flagged": 1228,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 94.5342571208622,
+          "legitimate_flagged": 29259,
+          "legitimate_flagged_pct": 76.52612857665952
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 9026,
+          "flagged_pct": 22.831558444843548,
+          "fraud_flagged": 779,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 59.96920708237106,
+          "legitimate_flagged": 8247,
+          "legitimate_flagged_pct": 21.569806978082333
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 4612,
+          "flagged_pct": 11.666202919080263,
+          "fraud_flagged": 591,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 45.49653579676674,
+          "legitimate_flagged": 4021,
+          "legitimate_flagged_pct": 10.516817492284353
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1655,
+          "flagged_pct": 4.186375939088863,
+          "fraud_flagged": 362,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 27.867590454195536,
+          "legitimate_flagged": 1293,
+          "legitimate_flagged_pct": 3.381806768844484
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 559,
+          "flagged_pct": 1.4140085498191384,
+          "fraud_flagged": 176,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 13.548883756735949,
+          "legitimate_flagged": 383,
+          "legitimate_flagged_pct": 1.0017262122718
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 27,
+          "flagged_pct": 0.06829737181595123,
+          "fraud_flagged": 8,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 0.6158583525789069,
+          "legitimate_flagged": 19,
+          "legitimate_flagged_pct": 0.049693989642726366
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.08839745958094748,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 393,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 30.2540415704388,
+          "legitimate_flagged": 1584,
+          "legitimate_flagged_pct": 4.142909452319925
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.05616879843089842,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 547,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 42.10931485758276,
+          "legitimate_flagged": 3407,
+          "legitimate_flagged_pct": 8.910916984882565
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.0332038161104036,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 735,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 56.581986143187066,
+          "legitimate_flagged": 7172,
+          "legitimate_flagged_pct": 18.75817335355966
+        }
+      ]
+    },
+    {
+      "feature_set": "original",
+      "teacher_weight": 0.75,
+      "feature_count": 12,
+      "rounds": 152,
+      "roc_auc": 0.7577511429053851,
+      "average_precision": 0.14920106362632632,
+      "brier_score": 0.029932344995210018,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 30934,
+          "flagged_pct": 78.24855184276427,
+          "fraud_flagged": 1241,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 95.53502694380292,
+          "legitimate_flagged": 29693,
+          "legitimate_flagged_pct": 77.66124391902494
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 8627,
+          "flagged_pct": 21.82227506134116,
+          "fraud_flagged": 755,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 58.12163202463433,
+          "legitimate_flagged": 7872,
+          "legitimate_flagged_pct": 20.589004550923264
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 4286,
+          "flagged_pct": 10.841575392709887,
+          "fraud_flagged": 559,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 43.03310238645112,
+          "legitimate_flagged": 3727,
+          "legitimate_flagged_pct": 9.747868389391641
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1393,
+          "flagged_pct": 3.5236384792451876,
+          "fraud_flagged": 328,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 25.25019245573518,
+          "legitimate_flagged": 1065,
+          "legitimate_flagged_pct": 2.7854788931317676
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 474,
+          "flagged_pct": 1.1989983052133661,
+          "fraud_flagged": 155,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 11.932255581216321,
+          "legitimate_flagged": 319,
+          "legitimate_flagged_pct": 0.8343359313699849
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 30,
+          "flagged_pct": 0.07588596868439025,
+          "fraud_flagged": 8,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 0.6158583525789069,
+          "legitimate_flagged": 22,
+          "legitimate_flagged_pct": 0.05754040905999895
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.08056901767981374,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 388,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 29.869130100076983,
+          "legitimate_flagged": 1589,
+          "legitimate_flagged_pct": 4.1559868180153785
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.05243463684384184,
+          "flagged_total": 3955,
+          "flagged_pct": 10.004300204892115,
+          "fraud_flagged": 531,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 40.877598152424945,
+          "legitimate_flagged": 3424,
+          "legitimate_flagged_pct": 8.955380028247111
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.03237135245925427,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 731,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 56.27405696689761,
+          "legitimate_flagged": 7176,
+          "legitimate_flagged_pct": 18.768635246116023
+        }
+      ]
+    },
+    {
+      "feature_set": "without_card1_history",
+      "teacher_weight": 0.0,
+      "feature_count": 8,
+      "rounds": 131,
+      "roc_auc": 0.7188045632697448,
+      "average_precision": 0.12305645071758725,
+      "brier_score": 0.030547986026195285,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 32807,
+          "flagged_pct": 82.9863658209597,
+          "fraud_flagged": 1235,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 95.07313317936874,
+          "legitimate_flagged": 31572,
+          "legitimate_flagged_pct": 82.57571794737669
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 13495,
+          "flagged_pct": 34.136038246528216,
+          "fraud_flagged": 842,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 64.81909160892995,
+          "legitimate_flagged": 12653,
+          "legitimate_flagged_pct": 33.09358162891667
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 6998,
+          "flagged_pct": 17.701666961778766,
+          "fraud_flagged": 606,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 46.65127020785219,
+          "legitimate_flagged": 6392,
+          "legitimate_flagged_pct": 16.71810430506879
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 2172,
+          "flagged_pct": 5.494144132749854,
+          "fraud_flagged": 314,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 24.172440338722094,
+          "legitimate_flagged": 1858,
+          "legitimate_flagged_pct": 4.859549092430821
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 530,
+          "flagged_pct": 1.3406521134242277,
+          "fraud_flagged": 136,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 10.469591993841416,
+          "legitimate_flagged": 394,
+          "legitimate_flagged_pct": 1.0304964168017996
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 49,
+          "flagged_pct": 0.12394708218450409,
+          "fraud_flagged": 27,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 2.0785219399538106,
+          "legitimate_flagged": 22,
+          "legitimate_flagged_pct": 0.05754040905999895
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.10515971802688612,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 290,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.324865280985374,
+          "legitimate_flagged": 1687,
+          "legitimate_flagged_pct": 4.412303185646283
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.07203880726737649,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 449,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 34.565050038491144,
+          "legitimate_flagged": 3505,
+          "legitimate_flagged_pct": 9.167233352513469
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.04599329011054178,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 643,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 49.49961508852964,
+          "legitimate_flagged": 7264,
+          "legitimate_flagged_pct": 18.998796882356018
+        }
+      ]
+    },
+    {
+      "feature_set": "without_card1_history",
+      "teacher_weight": 0.25,
+      "feature_count": 8,
+      "rounds": 146,
+      "roc_auc": 0.7232798311020467,
+      "average_precision": 0.11806332920627381,
+      "brier_score": 0.030548177834527266,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 32735,
+          "flagged_pct": 82.80423949611718,
+          "fraud_flagged": 1238,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 95.30408006158584,
+          "legitimate_flagged": 31497,
+          "legitimate_flagged_pct": 82.37955746194487
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 12747,
+          "flagged_pct": 32.24394809399742,
+          "fraud_flagged": 808,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 62.20169361046959,
+          "legitimate_flagged": 11939,
+          "legitimate_flagged_pct": 31.226133807605795
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 6496,
+          "flagged_pct": 16.43184175245997,
+          "fraud_flagged": 587,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 45.18860662047729,
+          "legitimate_flagged": 5909,
+          "legitimate_flagged_pct": 15.454830778887901
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1943,
+          "flagged_pct": 4.914881238459009,
+          "fraud_flagged": 294,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.632794457274827,
+          "legitimate_flagged": 1649,
+          "legitimate_flagged_pct": 4.312915206360831
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 477,
+          "flagged_pct": 1.206586902081805,
+          "fraud_flagged": 125,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 9.62278675904542,
+          "legitimate_flagged": 352,
+          "legitimate_flagged_pct": 0.9206465449599832
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 30,
+          "flagged_pct": 0.07588596868439025,
+          "fraud_flagged": 17,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 1.308698999230177,
+          "legitimate_flagged": 13,
+          "legitimate_flagged_pct": 0.0340011508081812
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.09886412366324232,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 295,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.709776751347192,
+          "legitimate_flagged": 1682,
+          "legitimate_flagged_pct": 4.399225819950829
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.06820886243158077,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 450,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 34.64203233256351,
+          "legitimate_flagged": 3504,
+          "legitimate_flagged_pct": 9.16461787937438
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.04352239213313963,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 656,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 50.50038491147036,
+          "legitimate_flagged": 7251,
+          "legitimate_flagged_pct": 18.964795731547838
+        }
+      ]
+    },
+    {
+      "feature_set": "without_card1_history",
+      "teacher_weight": 0.5,
+      "feature_count": 8,
+      "rounds": 117,
+      "roc_auc": 0.7284897770839693,
+      "average_precision": 0.12030441210467342,
+      "brier_score": 0.030454201835241702,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 34294,
+          "flagged_pct": 86.74778033541598,
+          "fraud_flagged": 1258,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 96.84372594303309,
+          "legitimate_flagged": 33036,
+          "legitimate_flagged_pct": 86.4047706230057
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 12235,
+          "flagged_pct": 30.948827561783826,
+          "fraud_flagged": 807,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 62.12471131639723,
+          "legitimate_flagged": 11428,
+          "legitimate_flagged_pct": 29.889627033530363
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 5981,
+          "flagged_pct": 15.129132623377936,
+          "fraud_flagged": 590,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 45.419553502694384,
+          "legitimate_flagged": 5391,
+          "legitimate_flagged_pct": 14.100015692838836
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1677,
+          "flagged_pct": 4.242025649457416,
+          "fraud_flagged": 275,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 21.17013086989992,
+          "legitimate_flagged": 1402,
+          "legitimate_flagged_pct": 3.666893341005388
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 409,
+          "flagged_pct": 1.0345787063971872,
+          "fraud_flagged": 120,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 9.237875288683602,
+          "legitimate_flagged": 289,
+          "legitimate_flagged_pct": 0.755871737197259
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 24,
+          "flagged_pct": 0.0607087749475122,
+          "fraud_flagged": 9,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 0.6928406466512702,
+          "legitimate_flagged": 15,
+          "legitimate_flagged_pct": 0.039232097086362924
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.09181162938223587,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 309,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 23.787528868360276,
+          "legitimate_flagged": 1668,
+          "legitimate_flagged_pct": 4.362609196003557
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.06354029647731882,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 477,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 36.72055427251732,
+          "legitimate_flagged": 3477,
+          "legitimate_flagged_pct": 9.094000104618924
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.041362003037061494,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 669,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 51.50115473441108,
+          "legitimate_flagged": 7238,
+          "legitimate_flagged_pct": 18.930794580739658
+        }
+      ]
+    },
+    {
+      "feature_set": "without_card1_history",
+      "teacher_weight": 0.75,
+      "feature_count": 8,
+      "rounds": 147,
+      "roc_auc": 0.7296594513031319,
+      "average_precision": 0.11054273534334293,
+      "brier_score": 0.030661461870328904,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 33103,
+          "flagged_pct": 83.7351073786457,
+          "fraud_flagged": 1253,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 96.45881447267128,
+          "legitimate_flagged": 31850,
+          "legitimate_flagged_pct": 83.30281948004395
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 11030,
+          "flagged_pct": 27.90074115296082,
+          "fraud_flagged": 779,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 59.96920708237106,
+          "legitimate_flagged": 10251,
+          "legitimate_flagged_pct": 26.811215148820423
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 5370,
+          "flagged_pct": 13.583588394505854,
+          "fraud_flagged": 541,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 41.64742109314857,
+          "legitimate_flagged": 4829,
+          "legitimate_flagged_pct": 12.63011978866977
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1513,
+          "flagged_pct": 3.8271823539827485,
+          "fraud_flagged": 259,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 19.93841416474211,
+          "legitimate_flagged": 1254,
+          "legitimate_flagged_pct": 3.2798033164199403
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 368,
+          "flagged_pct": 0.9308678825285206,
+          "fraud_flagged": 96,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 7.390300230946882,
+          "legitimate_flagged": 272,
+          "legitimate_flagged_pct": 0.7114086938327144
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 19,
+          "flagged_pct": 0.04806111350011383,
+          "fraud_flagged": 2,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 0.15396458814472672,
+          "legitimate_flagged": 17,
+          "legitimate_flagged_pct": 0.04446304336454465
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.08627301716269704,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 306,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 23.556581986143186,
+          "legitimate_flagged": 1671,
+          "legitimate_flagged_pct": 4.37045561542083
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.059328261089740236,
+          "flagged_total": 3954,
+          "flagged_pct": 10.001770672602635,
+          "fraud_flagged": 474,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 36.489607390300236,
+          "legitimate_flagged": 3480,
+          "legitimate_flagged_pct": 9.1018465240362
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.038441909297782045,
+          "flagged_total": 7907,
+          "flagged_pct": 20.00101181291579,
+          "fraud_flagged": 673,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 51.80908391070054,
+          "legitimate_flagged": 7234,
+          "legitimate_flagged_pct": 18.92033268818329
+        }
+      ]
+    },
+    {
+      "feature_set": "observable_current_only",
+      "teacher_weight": 0.0,
+      "feature_count": 5,
+      "rounds": 67,
+      "roc_auc": 0.7168385590245039,
+      "average_precision": 0.12149806472249253,
+      "brier_score": 0.030551601720462687,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 36037,
+          "flagged_pct": 91.15675511597907,
+          "fraud_flagged": 1268,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 97.61354888375674,
+          "legitimate_flagged": 34769,
+          "legitimate_flagged_pct": 90.93738557305016
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 16109,
+          "flagged_pct": 40.748235651228086,
+          "fraud_flagged": 903,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 69.5150115473441,
+          "legitimate_flagged": 15206,
+          "legitimate_flagged_pct": 39.77088455301564
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 7482,
+          "flagged_pct": 18.92596058988693,
+          "fraud_flagged": 629,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 48.421862971516546,
+          "legitimate_flagged": 6853,
+          "legitimate_flagged_pct": 17.923837422189674
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 2282,
+          "flagged_pct": 5.772392684592618,
+          "fraud_flagged": 312,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 24.018475750577366,
+          "legitimate_flagged": 1970,
+          "legitimate_flagged_pct": 5.152482084008998
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 420,
+          "flagged_pct": 1.0624035615814635,
+          "fraud_flagged": 97,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 7.467282525019246,
+          "legitimate_flagged": 323,
+          "legitimate_flagged_pct": 0.8447978239263483
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 33,
+          "flagged_pct": 0.08347456555282928,
+          "fraud_flagged": 25,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 1.924557351809084,
+          "legitimate_flagged": 8,
+          "legitimate_flagged_pct": 0.020923785112726894
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.10886654704059408,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 283,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 21.78598922247883,
+          "legitimate_flagged": 1694,
+          "legitimate_flagged_pct": 4.430611497619919
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.07355345586984766,
+          "flagged_total": 4015,
+          "flagged_pct": 10.156072142260895,
+          "fraud_flagged": 461,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 35.488837567359504,
+          "legitimate_flagged": 3554,
+          "legitimate_flagged_pct": 9.295391536328921
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.04878059569819051,
+          "flagged_total": 7915,
+          "flagged_pct": 20.02124807123163,
+          "fraud_flagged": 643,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 49.49961508852964,
+          "legitimate_flagged": 7272,
+          "legitimate_flagged_pct": 19.019720667468746
+        }
+      ]
+    },
+    {
+      "feature_set": "observable_current_only",
+      "teacher_weight": 0.25,
+      "feature_count": 5,
+      "rounds": 88,
+      "roc_auc": 0.718855332442341,
+      "average_precision": 0.1201083210048194,
+      "brier_score": 0.03053460186270031,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 33604,
+          "flagged_pct": 85.002403055675,
+          "fraud_flagged": 1246,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 95.91993841416475,
+          "legitimate_flagged": 32358,
+          "legitimate_flagged_pct": 84.63147983470209
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 14628,
+          "flagged_pct": 37.00199833050869,
+          "fraud_flagged": 862,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 66.35873749037722,
+          "legitimate_flagged": 13766,
+          "legitimate_flagged_pct": 36.004603232724804
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 6978,
+          "flagged_pct": 17.651076315989172,
+          "fraud_flagged": 616,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 47.42109314857583,
+          "legitimate_flagged": 6362,
+          "legitimate_flagged_pct": 16.63964011089606
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 2182,
+          "flagged_pct": 5.519439455644651,
+          "fraud_flagged": 295,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.709776751347192,
+          "legitimate_flagged": 1887,
+          "legitimate_flagged_pct": 4.935397813464456
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 394,
+          "flagged_pct": 0.9966357220549921,
+          "fraud_flagged": 96,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 7.390300230946882,
+          "legitimate_flagged": 298,
+          "legitimate_flagged_pct": 0.7794109954490768
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 24,
+          "flagged_pct": 0.0607087749475122,
+          "fraud_flagged": 19,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 1.4626635873749037,
+          "legitimate_flagged": 5,
+          "legitimate_flagged_pct": 0.013077365695454308
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.10557183584054085,
+          "flagged_total": 1982,
+          "flagged_pct": 5.013532997748716,
+          "fraud_flagged": 284,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 21.862971516551195,
+          "legitimate_flagged": 1698,
+          "legitimate_flagged_pct": 4.4410733901762836
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.07102844950092335,
+          "flagged_total": 3956,
+          "flagged_pct": 10.006829737181596,
+          "fraud_flagged": 450,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 34.64203233256351,
+          "legitimate_flagged": 3506,
+          "legitimate_flagged_pct": 9.16984882565256
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.04583226355891135,
+          "flagged_total": 7910,
+          "flagged_pct": 20.00860040978423,
+          "fraud_flagged": 650,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 50.03849114703618,
+          "legitimate_flagged": 7260,
+          "legitimate_flagged_pct": 18.988334989799654
+        }
+      ]
+    },
+    {
+      "feature_set": "observable_current_only",
+      "teacher_weight": 0.5,
+      "feature_count": 5,
+      "rounds": 103,
+      "roc_auc": 0.7208180648293441,
+      "average_precision": 0.11757613961875372,
+      "brier_score": 0.030609496970236443,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 33060,
+          "flagged_pct": 83.62633749019807,
+          "fraud_flagged": 1247,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 95.99692070823711,
+          "legitimate_flagged": 31813,
+          "legitimate_flagged_pct": 83.20604697389757
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 12622,
+          "flagged_pct": 31.927756557812458,
+          "fraud_flagged": 820,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 63.12548113933796,
+          "legitimate_flagged": 11802,
+          "legitimate_flagged_pct": 30.867813987550345
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 6503,
+          "flagged_pct": 16.449548478486328,
+          "fraud_flagged": 600,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 46.18937644341801,
+          "legitimate_flagged": 5903,
+          "legitimate_flagged_pct": 15.439137940053355
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1988,
+          "flagged_pct": 5.028710191485594,
+          "fraud_flagged": 289,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.24788298691301,
+          "legitimate_flagged": 1699,
+          "legitimate_flagged_pct": 4.443688863315374
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 381,
+          "flagged_pct": 0.9637518022917563,
+          "fraud_flagged": 88,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 6.774441878367974,
+          "legitimate_flagged": 293,
+          "legitimate_flagged_pct": 0.7663336297536225
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 28,
+          "flagged_pct": 0.0708269041054309,
+          "fraud_flagged": 17,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 1.308698999230177,
+          "legitimate_flagged": 11,
+          "legitimate_flagged_pct": 0.028770204529999475
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.10060939019072576,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 288,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.170900692840647,
+          "legitimate_flagged": 1689,
+          "legitimate_flagged_pct": 4.417534131924465
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.0662929492589445,
+          "flagged_total": 3955,
+          "flagged_pct": 10.004300204892115,
+          "fraud_flagged": 444,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 34.18013856812933,
+          "legitimate_flagged": 3511,
+          "legitimate_flagged_pct": 9.182926191348015
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.0425160354532563,
+          "flagged_total": 7911,
+          "flagged_pct": 20.011129942073712,
+          "fraud_flagged": 653,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 50.26943802925328,
+          "legitimate_flagged": 7258,
+          "legitimate_flagged_pct": 18.98310404352147
+        }
+      ]
+    },
+    {
+      "feature_set": "observable_current_only",
+      "teacher_weight": 0.75,
+      "feature_count": 5,
+      "rounds": 110,
+      "roc_auc": 0.7206425220844391,
+      "average_precision": 0.10753390534480638,
+      "brier_score": 0.030710965619489907,
+      "fixed_thresholds": [
+        {
+          "threshold": 0.01,
+          "flagged_total": 32160,
+          "flagged_pct": 81.34975842966635,
+          "fraud_flagged": 1241,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 95.53502694380292,
+          "legitimate_flagged": 30919,
+          "legitimate_flagged_pct": 80.86781398755035
+        },
+        {
+          "threshold": 0.03,
+          "flagged_total": 11269,
+          "flagged_pct": 28.50529937014646,
+          "fraud_flagged": 784,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 60.35411855273287,
+          "legitimate_flagged": 10485,
+          "legitimate_flagged_pct": 27.423235863367683
+        },
+        {
+          "threshold": 0.05,
+          "flagged_total": 5969,
+          "flagged_pct": 15.098778235904181,
+          "fraud_flagged": 580,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 44.64973056197075,
+          "legitimate_flagged": 5389,
+          "legitimate_flagged_pct": 14.094784746560654
+        },
+        {
+          "threshold": 0.1,
+          "flagged_total": 1773,
+          "flagged_pct": 4.484860749247464,
+          "fraud_flagged": 277,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 21.32409545804465,
+          "legitimate_flagged": 1496,
+          "legitimate_flagged_pct": 3.912747816079929
+        },
+        {
+          "threshold": 0.2,
+          "flagged_total": 353,
+          "flagged_pct": 0.8929248981863253,
+          "fraud_flagged": 85,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 6.543494996150885,
+          "legitimate_flagged": 268,
+          "legitimate_flagged_pct": 0.7009468012763509
+        },
+        {
+          "threshold": 0.5,
+          "flagged_total": 13,
+          "flagged_pct": 0.03288391976323578,
+          "fraud_flagged": 2,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 0.15396458814472672,
+          "legitimate_flagged": 11,
+          "legitimate_flagged_pct": 0.028770204529999475
+        }
+      ],
+      "review_capacities": [
+        {
+          "requested_review_capacity_pct": 5.0,
+          "threshold": 0.09463713158431065,
+          "flagged_total": 1977,
+          "flagged_pct": 5.000885336301318,
+          "fraud_flagged": 289,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 22.24788298691301,
+          "legitimate_flagged": 1688,
+          "legitimate_flagged_pct": 4.414918658785375
+        },
+        {
+          "requested_review_capacity_pct": 10.0,
+          "threshold": 0.06270724033704872,
+          "flagged_total": 3964,
+          "flagged_pct": 10.027065995497432,
+          "fraud_flagged": 444,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 34.18013856812933,
+          "legitimate_flagged": 3520,
+          "legitimate_flagged_pct": 9.206465449599833
+        },
+        {
+          "requested_review_capacity_pct": 20.0,
+          "threshold": 0.04052375191676363,
+          "flagged_total": 7909,
+          "flagged_pct": 20.00607087749475,
+          "fraud_flagged": 651,
+          "fraud_total": 1299,
+          "fraud_flagged_pct": 50.11547344110855,
+          "legitimate_flagged": 7258,
+          "legitimate_flagged_pct": 18.98310404352147
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Khoảng 135–150 được dùng để so sánh nhiều cấu hình và ngưỡng, số liệu có thể lạc quan do chọn theo dữ liệu.",
+    "Tập ngày >=150 đã được xem trong PoC trước, không được coi là test cuối chưa từng xem.",
+    "Tỷ lệ kiểm tra là tỷ lệ giao dịch vượt một ngưỡng, không đồng nghĩa chính sách OTP hay chặn thực tế.",
+    "Card_ID/card1 và ngày giờ tương đối chưa chứng minh tương thích online; Teacher có feature ẩn danh chưa kiểm chứng.",
+    "Không hiệu chuẩn Conformal, không có đánh giá Digital Twin hoặc kiểm định offline–online."
+  ]
+}

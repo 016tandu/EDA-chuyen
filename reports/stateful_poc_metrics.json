@@ -1,0 +1,98 @@
+{
+  "description": "PoC, chưa triển khai. Nhãn distillation là 0.5*y + 0.5*teacher_score.",
+  "windows": {
+    "teacher_train": "Day < 90",
+    "teacher_tuning": "75 <= Day < 90",
+    "student_train": "90 <= Day < 120",
+    "student_tuning": "120 <= Day < 135",
+    "test": "Day >= 150"
+  },
+  "counts": {
+    "teacher_train": 312574,
+    "student_train": 98027,
+    "student_tuning": 45770,
+    "test": 94636
+  },
+  "student_features": [
+    "TransactionAmt",
+    "log_TransactionAmt",
+    "card4",
+    "card6",
+    "P_emaildomain",
+    "hour_of_day",
+    "day_of_week",
+    "card_freq",
+    "card1_amt_mean",
+    "card1_amt_std",
+    "amt_to_mean_card1",
+    "amt_to_std_card1"
+  ],
+  "teacher_feature_count": 440,
+  "models": {
+    "student_labels": {
+      "roc_auc": 0.7446890061719844,
+      "average_precision": 0.14155536194103588,
+      "brier_score": 0.03178882885190579,
+      "threshold": 0.5,
+      "precision_at_0_5": 0.43089430894308944,
+      "recall_at_0_5": 0.016148689823278488,
+      "f1_at_0_5": 0.031130690161527166,
+      "confusion_matrix_at_0_5": [
+        [
+          91284,
+          70
+        ],
+        [
+          3229,
+          53
+        ]
+      ],
+      "rounds": 142
+    },
+    "student_distilled": {
+      "roc_auc": 0.75942202298878,
+      "average_precision": 0.1476391478686923,
+      "brier_score": 0.03159411809784403,
+      "threshold": 0.5,
+      "precision_at_0_5": 0.41025641025641024,
+      "recall_at_0_5": 0.009750152346130409,
+      "f1_at_0_5": 0.01904761904761905,
+      "confusion_matrix_at_0_5": [
+        [
+          91308,
+          46
+        ],
+        [
+          3250,
+          32
+        ]
+      ],
+      "rounds": 162
+    },
+    "teacher": {
+      "roc_auc": 0.8919507925167309,
+      "average_precision": 0.5035874148867511,
+      "brier_score": 0.022858376851035648,
+      "threshold": 0.5,
+      "precision_at_0_5": 0.8231611893583725,
+      "recall_at_0_5": 0.32053625837903715,
+      "f1_at_0_5": 0.4614035087719298,
+      "confusion_matrix_at_0_5": [
+        [
+          91128,
+          226
+        ],
+        [
+          2230,
+          1052
+        ]
+      ],
+      "rounds": 168
+    }
+  },
+  "caveats": [
+    "Các định danh Card_ID và card1 là proxy ẩn danh, chưa chứng minh tương thích dữ liệu thanh toán thật.",
+    "Không kiểm chứng được ý nghĩa và tính sẵn có đúng thời điểm của mọi đặc trưng IEEE-CIS của Teacher.",
+    "Thí nghiệm chưa xác thực offline-online và chưa đánh giá phân phối Digital Twin."
+  ]
+}

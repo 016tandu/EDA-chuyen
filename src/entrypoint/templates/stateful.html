@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử lịch sử giao dịch</title><link rel="stylesheet" href="/assets/payment/demo.css"></head>
+<body><header><a class="brand" href="/dashboard">◈ Payment Shield</a><a href="/dashboard">Dashboard →</a></header>
+<main><div class="heading"><span class="eyebrow">THỬ NGHIỆM STUDENT</span><h1>Giao dịch và lịch sử</h1><p>Nhập thông tin giả lập để xem điểm mô hình và lịch sử được dùng trước giao dịch.</p></div>
+<div class="layout"><section class="panel"><h2>Thông tin thanh toán</h2><form id="payment">
+<label>Số tiền (USD)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required></label>
+<label>Email<input name="email" type="email" maxlength="100" required placeholder="ban@example.com"></label>
+<label>Số thẻ giả lập<input name="card" inputmode="numeric" maxlength="23" required placeholder="13–19 chữ số"></label>
+<div class="two"><label>Mạng thẻ<select name="network"><option value="visa">Visa</option><option value="mastercard">Mastercard</option><option value="discover">Discover</option><option value="american express">American Express</option></select></label><label>Loại thẻ<select name="type"><option value="credit">Credit</option><option value="debit">Debit</option></select></label></div>
+<div class="two"><label>Hết hạn<input name="expiry" placeholder="12/29" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required></label><label>CVC giả lập<input name="cvv" pattern="[0-9]{3,4}" inputmode="numeric" required></label></div>
+<p class="note">Dùng thẻ giả lập. Bản thử tạo điểm Student, chưa thực hiện thanh toán hay đưa ra quyết định duyệt/OTP/chặn.</p>
+<p class="error" id="error" role="alert"></p><button class="primary" id="submit">Gửi giao dịch</button></form></section>
+<aside><section class="panel" id="result" hidden role="status"><span class="eyebrow">KẾT QUẢ STUDENT</span><div class="score"><span>Điểm rủi ro</span><strong id="score"></strong></div><p id="history"></p><p class="note">Số lần trước đó đếm các yêu cầu thử đã lưu cho cùng số thẻ giả lập. Trung bình là thông tin tham khảo, chưa được đưa vào Student.</p><details><summary>Dữ liệu Student nhận</summary><div class="tablewrap"><table><thead><tr><th>Feature</th><th>Giá trị</th></tr></thead><tbody id="features"></tbody></table></div></details><p class="note">card_freq dùng số lần theo thẻ giả lập. Định nghĩa này chưa được xác nhận tương đương proxy IEEE-CIS. Thống kê card1 và giờ tương đối không có ánh xạ nên được để thiếu. Không dùng ngưỡng cũ để ra quyết định.</p></section>
+<section class="panel details"><h2>Giao dịch gần đây</h2><p class="note">Dữ liệu còn sau khi khởi động lại máy chủ.</p><div id="recent"></div></section></aside></div></main>
+<script>
+const $ = id => document.getElementById(id), form = $("payment");
+let requestId = null, submitted = "", busy = false;
+const usd = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+function cell(value) { const td = document.createElement("td"); td.textContent = value; return td; }
+function display(data) {
+  $("result").hidden = false;
+  $("score").textContent = (data.score * 100).toLocaleString("vi-VN",{maximumFractionDigits:4}) + "%";
+  const h = data.snapshot;
+  $("history").textContent = "Trước lần này: thẻ có " + h.prior_transaction_count + " giao dịch, email có " + h.prior_customer_count + " giao dịch · Số tiền trung bình theo thẻ: " + (h.prior_mean_amount == null ? "chưa có" : usd.format(h.prior_mean_amount)) + (data.replay ? " · Kết quả yêu cầu đã gửi" : "");
+  $("features").replaceChildren(...Object.entries(h.model_features).map(([key,value]) => {
+    const row = document.createElement("tr"); row.append(cell(key),cell(value == null ? "Thiếu" : String(value))); return row;
+  }));
+}
+async function refresh() {
+  try {
+    const response = await fetch("/api/v1/stateful/payments",{cache:"no-store"});
+    if (!response.ok) throw new Error();
+    const items = await response.json();
+    $("recent").replaceChildren(...items.map(item => {
+      const button = document.createElement("button"); button.type="button"; button.className="recent-item";
+      const label=document.createElement("strong"), sub=document.createElement("span");
+      label.textContent = usd.format(item.amount) + " · " + (item.score * 100).toFixed(2) + "%";
+      sub.textContent = new Date(item.timestamp_ns / 1000000).toLocaleString("vi-VN");
+      button.append(label,sub); button.addEventListener("click",()=>display(item)); return button;
+    }));
+    if (!items.length) $("recent").textContent = "Chưa có giao dịch.";
+  } catch { $("recent").textContent = "Chưa tải được lịch sử. Hãy kiểm tra máy chủ và mô hình Student."; }
+}
+form.addEventListener("submit", async event => {
+  event.preventDefault(); if (busy) return;
+  const card = form.card.value.replace(/[ -]/g,"");
+  if (!/^[0-9]{13,19}$/.test(card)) { $("error").textContent="Số thẻ giả lập cần có 13–19 chữ số."; return; }
+  const payload = {transaction_amt:Number(form.amount.value),email:form.email.value.trim(),card_number:card,card_network:form.network.value,card_type:form.type.value,expiry:form.expiry.value,cvv:form.cvv.value};
+  const signature = JSON.stringify(payload);
+  if (!requestId || signature !== submitted) { requestId = crypto.randomUUID(); submitted = signature; }
+  busy=true; $("submit").disabled=true; $("error").textContent="";
+  try {
+    const response=await fetch("/api/v1/stateful/payments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,request_id:requestId})});
+    const data=await response.json(); if (!response.ok) throw new Error(data.detail || "Không gửi được giao dịch.");
+    display(data); requestId=null; submitted=""; await refresh();
+  } catch (error) { $("error").textContent=error.message || "Không kết nối được máy chủ."; }
+  finally { busy=false; $("submit").disabled=false; }
+});
+refresh();
+</script></body></html>
