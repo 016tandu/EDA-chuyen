@@ -123,7 +123,7 @@ def verify_stage5():
         ("Tổng số giao dịch 590,540", "590,540" in ch3_content or "590,540" in ch4_content),
         ("Tỷ lệ giảm tổn thất 94.54%", "94.54%" in ch4_content),
         ("Tỷ lệ chặn gian lận 96.13%", "96.13%" in ch4_content),
-        ("SLA độ trễ p99 = 27.57ms", "27.57" in ch4_content),
+        ("SLA độ trễ p99 < 40ms (30.25/35.89ms)", "30.25" in ch4_content and "35.89" in ch4_content),
         ("Khung phân loại rủi ro (Risk Taxonomy)", "Risk Taxonomy" in ch3_content or "Cấp độ rủi ro" in ch3_content),
         ("Không gian Calib D_calib(0) và (1)", "cal(D)_(\"calib\")^((0))" in ch3_content),
         ("Phân vị Mondrian q_hat_0 và q_hat_1", "hat(q)_0" in ch3_content and "hat(q)_1" in ch3_content),

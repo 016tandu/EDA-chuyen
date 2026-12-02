@@ -5,7 +5,7 @@
 = CHƯƠNG 3: KHUNG PHÂN LOẠI RỦI RO & PHƯƠNG PHÁP LUẬN ĐỀ XUẤT
 
 == 3.1. Khung phân loại rủi ro trong Thương mại điện tử (E-Commerce Risk Taxonomy)
-Trong chuyên ngành Hệ thống Thông tin, việc kiểm soát an toàn giao dịch không thể quy về bài toán phân loại nhị phân đơn giản ($0$ hoặc $1$). Để bảo vệ hệ thống trước nhiều hình thái tấn công và sự cố kỹ thuật đa dạng, chúng tôi xây dựng một Khung phân loại rủi ro nghiệp vụ hoàn chỉnh gồm bốn cấp độ rủi ro chính, gắn liền với các cơ chế phòng vệ tương ứng trong kiến trúc:
+Trong chuyên ngành Hệ thống Thông tin, việc kiểm soát an toàn giao dịch không thể quy về bài toán phân loại nhị phân đơn giản ($0$ hoặc $1$). Để bảo vệ hệ thống trước nhiều hình thái tấn công và sự cố kỹ thuật đa dạng, chúng tôi xây dựng một Khung phân loại rủi ro nghiệp vụ hoàn chỉnh gồm năm cấp độ rủi ro chính, gắn liền với các cơ chế phòng vệ tương ứng trong kiến trúc:
 
 #v(0.2cm)
 
@@ -37,23 +37,21 @@ Khung phân loại rủi ro này thiết lập một ranh giới rõ ràng giữ
 == 3.2. Định nghĩa bài toán hình thức và Không gian dữ liệu hiệu chuẩn
 Xét không gian đặc trưng của giao dịch thanh toán $cal(X) subset.eq RR^d$ và không gian nhãn nhị phân $cal(Y) = {0, 1}$, trong đó $Y = 0$ biểu thị giao dịch hợp lệ và $Y = 1$ biểu thị giao dịch gian lận. Mỗi giao dịch là một bộ dữ liệu $(X_i, Y_i, A_i)$ với $X_i in cal(X)$ là vector đặc trưng giao dịch, $Y_i in cal(Y)$ là nhãn thực tế, và $A_i in RR^+$ là giá trị số tiền giao dịch ($"TransactionAmt"$).
 
-Để bảo đảm tính khách quan và chống rò rỉ dữ liệu tương lai (Data Leakage), tập dữ liệu gồm $590,540$ giao dịch được phân hoạch theo trục thời gian tuyến tính `TransactionDT` (tổng thời gian 182 ngày liên tục):
-- *Tập huấn luyện ($cal(D)_("train")$):* Ngày $< 120$ ($396,493$ giao dịch, tỷ lệ gian lận $3.49\%$), dùng để huấn luyện mô hình LightGBM $hat(f)$.
-- *Tập hiệu chuẩn ($cal(D)_("calib")$):* Ngày $120$ đến $150$ ($99,411$ giao dịch, tỷ lệ gian lận $3.48\%$), hoàn toàn độc lập với tập huấn luyện, dùng để hiệu chuẩn các phân vị Conformal và tối ưu hóa ngưỡng chi phí.
-- *Tập kiểm thử ngoài thời gian ($cal(D)_("test")$):* Ngày $>= 150$ ($94,636$ giao dịch, tỷ lệ gian lận $3.56\%$), dùng để đo lường độc lập.
+Để bảo đảm đánh giá theo trình tự thời gian vận hành thực tế, tập dữ liệu gồm $590,540$ giao dịch ($20,663$ gian lận, chiếm $3.50\%$) được phân hoạch theo trục thời gian tuyến tính `TransactionDT` (`Day = TransactionDT / 86400`, tổng thời gian 182 ngày liên tục) qua hàm `prepare_time_splits`:
+- *Tập huấn luyện ($cal(D)_("train")$):* Ngày $< 120$ ($410,601$ giao dịch, $14,419$ gian lận, tỷ lệ $3.51\%$), dùng để huấn luyện mô hình LightGBM $hat(f)$.
+- *Tập hiệu chuẩn ($cal(D)_("calib")$):* Ngày $120$ đến $< 150$ ($85,303$ giao dịch, $2,962$ gian lận, tỷ lệ $3.47\%$), dùng để dừng sớm LightGBM, hiệu chuẩn các phân vị Conformal và tối ưu hóa ngưỡng chi phí.
+- *Tập kiểm thử ngoài thời gian ($cal(D)_("test")$):* Ngày $>= 150$ ($94,636$ giao dịch, $3,282$ gian lận, tỷ lệ $3.47\%$), dùng để đánh giá độc lập.
 
 === 3.2.1. Cấu trúc không gian con $cal(D)_("calib")^((0))$ và $cal(D)_("calib")^((1))$
 Tập hiệu chuẩn $cal(D)_("calib")$ được phân hoạch thành hai không gian con rời rạc theo nhãn thực tế:
-$ cal(D)_("calib")^((0)) = {(x_i, y_i, A_i) in cal(D)_("calib") : y_i = 0}, quad n_0 = |cal(D)_("calib")^((0))| = 95,948 \
-cal(D)_("calib")^((1)) = {(x_i, y_i, A_i) in cal(D)_("calib") : y_i = 1}, quad n_1 = |cal(D)_("calib")^((1))| = 3,463 $
+$ cal(D)_("calib")^((0)) = {(x_i, y_i, A_i) in cal(D)_("calib") : y_i = 0}, quad n_0 = |cal(D)_("calib")^((0))| = 82,341 \
+cal(D)_("calib")^((1)) = {(x_i, y_i, A_i) in cal(D)_("calib") : y_i = 1}, quad n_1 = |cal(D)_("calib")^((1))| = 2,962 $
 
-Mỗi điểm dữ liệu $x_i$ trong không gian này là một vector $440$ chiều được tuyển chọn nghiêm ngặt qua 4 nhóm thuộc tính nghiệp vụ:
-+ *Nhóm số tiền và chuẩn hóa chi tiêu ($4$ cột):* `TransactionAmt`, `log_TransactionAmt`, `amt_to_mean_card1` (tỷ lệ số tiền so với mức chi tiêu trung bình của thẻ), và `amt_to_std_card1`.
-+ *Nhóm định danh thẻ và khách hàng Magic UID ($10$ cột):* `card1` đến `card6`, `addr1`, `addr2`, `P_emaildomain`, `ProductCD`. Đặc biệt là biến dẫn xuất Magic UID kết hợp ngày sinh của thẻ: $"Card_Birth_Day" = "TransactionDay" - D_1$, cho phép theo dõi chính xác từng khách hàng duy nhất dù họ đổi địa chỉ IP.
-+ *Nhóm lịch sử chuỗi thời gian ($29$ cột):* `C1` đến `C14` (tần suất các giao dịch liên quan trong quá khứ), `D1` đến `D15` (khoảng cách thời gian so với các lần xuất hiện trước).
-+ *Nhóm tương tác thiết bị và đặc trưng V-features ($397$ cột):* Các đặc trưng ẩn do Vesta tổng hợp từ giao thức mạng và dấu vân tay trình duyệt.
+Hàm `get_feature_columns` trong `src/usecase/baseline_model.py` tuyển chọn toàn bộ $440$ cột đặc trưng số và danh mục ($31$ cột phân loại `categorical_features`), loại trừ $7$ trường định danh/phân chia (`TransactionID`, `isFraud`, `TransactionDT`, `Day`, `Card_ID`, `Client_UID`, `Card_Birth_Day`):
++ *Nhóm đặc trưng giao dịch gốc giữ lại ($431$ cột):* Bao gồm `TransactionAmt`, `ProductCD`, `card1`–`card6`, `addr1`, `addr2`, `dist1`, `dist2`, `P_emaildomain`, `R_emaildomain`, `C1`–`C14` (tần suất), `D1`–`D15` (khoảng thời gian), `M1`–`M9` (đối chiếu), `V1`–`V339` (đặc trưng ẩn Vesta), cùng thông tin định danh/thiết bị `id_01`–`id_38`, `DeviceType`, `DeviceInfo`.
++ *Nhóm đặc trưng dẫn xuất thời gian & hành vi ($9$ cột):* Gồm `hour_of_day`, `day_of_week`, `log_TransactionAmt`, `card_freq`, `client_freq`, `card1_amt_mean`, `card1_amt_std`, `amt_to_mean_card1`, `amt_to_std_card1` được tạo từ các định danh tổng hợp `Card_ID` và `Client_UID` (`Card_Birth_Day = round(Day - D1, 1)`).
 
-*Lý do lựa chọn $440$ cột đặc trưng này:* Toàn bộ các cột có tỷ lệ khuyết thiếu $> 85\%$ không mang thông tin phân tách đã bị loại bỏ. Đồng thời, chúng tôi áp dụng kỹ thuật *Kiểm định đối kháng (Adversarial Validation)*: Huấn luyện một mô hình phân loại để phân biệt giữa tập Train và tập Test. Các cột có sự thay đổi phân phối đột biến theo thời gian (Concept Drift cao) đều bị loại bỏ nhằm bảo đảm tính khả hoán (Exchangeability) cho giải thuật Conformal.
+*Lưu ý kỹ thuật về đường ống đặc trưng:* Trong pipeline baseline (`engineer_group_aggregations` thuộc `src/usecase/feature_engineering.py`), các cột thống kê nhóm (`card_freq`, `client_freq`, `card1_amt_mean`, `card1_amt_std`) được tính toán trên toàn bộ bảng dữ liệu trước khi gọi `prepare_time_splits`. Nhằm loại bỏ rủi ro rò rỉ dữ liệu tương lai trong các thử nghiệm kế tiếp, nhóm tác giả đã bổ sung mô-đun `add_causal_features` (`src/usecase/causal_features.py`) chỉ sử dụng các giao dịch có `TransactionDT` nhỏ hơn nghiêm ngặt thời điểm hiện tại.
 
 #pagebreak()
 
@@ -74,7 +72,7 @@ Khác với tứ phân vị (Quartiles) vốn chỉ chia dữ liệu thành các
 #pagebreak()
 
 === 3.3.2. Tại sao bắt buộc phải sử dụng HAI phân vị (Mondrian)?
-Trong dữ liệu gian lận, tỷ lệ mất cân bằng cực kỳ lớn ($96.52\%$ hợp lệ vs $3.48\%$ gian lận). Nếu sử dụng phương pháp Split Conformal thông thường (chỉ tính duy nhất một phân vị chung $hat(q)$ trên toàn bộ tập hiệu chuẩn), ngưỡng $hat(q)$ sẽ hoàn toàn bị chi phối bởi lớp đa số hợp lệ. Khi đó, mô hình vẫn đạt độ phủ biên tổng thể $95\%$, nhưng độ phủ thực tế trên lớp gian lận bị sụp đổ xuống dưới $70\%$.
+Trong dữ liệu hiệu chuẩn, tỷ lệ mất cân bằng cực kỳ lớn ($96.53\%$ hợp lệ vs $3.47\%$ gian lận). Nếu sử dụng phương pháp Split Conformal thông thường (chỉ tính duy nhất một phân vị chung $hat(q)$ trên toàn bộ tập hiệu chuẩn), ngưỡng $hat(q)$ sẽ bị chi phối mạnh bởi lớp đa số hợp lệ, khiến độ phủ trên lớp thiểu số gian lận suy giảm nghiêm trọng.
 
 Bằng cách phân tách thành hai phân vị độc lập $hat(q)_0$ và $hat(q)_1$:
 - $hat(q)_0 = 0.0545$: Thiết lập rào chắn dung sai cho các giao dịch hợp lệ.
@@ -108,7 +106,7 @@ Vì vậy, giải pháp tối ưu nhất là kích hoạt luồng *Xác thực t
 #pagebreak()
 
 == 3.5. Tối ưu hóa ma trận chi phí (Cost Matrix Grid Optimization)
-Để tìm các ngưỡng quyết định tối ưu kinh tế, ta thiết lập ma trận chi phí tài chính thực tế $C(d, y, A)$:
+Để tìm các ngưỡng quyết định tối ưu kinh tế, ta thiết lập ma trận chi phí tài chính `CostMatrix` (`src/domain/cost_matrix.py`):
 
 #v(0.2cm)
 
@@ -121,20 +119,22 @@ Vì vậy, giải pháp tối ưu nhất là kích hoạt luồng *Xác thực t
       [*Giao dịch hợp lệ ($Y = 0$)*],
       [*Giao dịch gian lận ($Y = 1$)*]
     ),
-    [*APPROVE (Duyệt)*], [$0$ USD], [$A + 15.00$ USD (Mất tiền + Phạt Chargeback)],
-    [*STEP_UP_2FA (Thử thách OTP)*], [$0.05$ USD (Phí gửi SMS Gateway)], [$0.05$ USD (Chặn thành công gian lận)],
-    [*BLOCK (Chặn tức thì)*], [$5.00$ USD (Chi phí mất thiện cảm khách VIP)], [$1.00$ USD (Phí vận hành an ninh)]
+    [*APPROVE (Duyệt)*], [$0.0$ USD (`cost_tn`)], [$A$ USD (`TransactionAmt`, bỏ lọt hoàn toàn)],
+    [*STEP_UP_2FA (Thử thách OTP)*], [$0.20$ USD (`cost_step_up_legit`)], [$0.50$ USD (`cost_step_up_fraud`, giả định chặn được qua OTP)],
+    [*BLOCK (Chặn tức thì)*], [$5.00$ USD (`cost_fp`)], [$1.00$ USD (`cost_tp`, phí xử lý an ninh)]
   ),
-  caption: [Ma trận chi phí tài chính thực tế trong cổng thanh toán thương mại điện tử],
+  caption: [Ma trận chi phí tài chính được hiện thực trong `CostMatrix`],
 ) <tab:cost_matrix>
 
 #v(0.3cm)
 
-Ta tìm cặp ngưỡng $(tau_1, tau_2)$ thỏa mãn $0 < tau_1 <= tau_2 < 1$ sao cho tổng chi phí trên tập hiệu chuẩn $cal(D)_("calib")$ là cực tiểu:
-$ (tau_1^*, tau_2^*) = op("argmin")_(tau_1 <= tau_2) sum_(i in cal(D)_("calib")) C("Triage"(hat(f)(x_i); tau_1, tau_2), y_i, A_i) $
+Hàm `_find_optimal_cost_thresholds` trong `ConformalEngine` quét lưới hai chiều $30 times 30$ với ứng viên $tau_1 in [0.005, 0.15]$ và $tau_2 in [0.30, 0.90]$ ($tau_1 < tau_2$) nhằm cực tiểu hóa tổng chi phí trên $85,303$ giao dịch hiệu chuẩn $cal(D)_("calib")$:
+$ (tau_1^*, tau_2^*) = op("argmin")_(tau_1 < tau_2) sum_(i in cal(D)_("calib")) C("Triage"(hat(f)(x_i); tau_1, tau_2), y_i, A_i) $
 
-Bằng thuật toán tìm kiếm lưới (Grid Search) hai chiều trên $99,411$ giao dịch hiệu chuẩn, hệ thống xác định được cặp ngưỡng tối ưu toán học:
+Kết quả tìm kiếm lưới trên tập hiệu chuẩn đạt chi phí cực tiểu `$19,334.38` USD tại cặp ngưỡng:
 $ tau_1^* = 0.0050, quad tau_2^* = 0.9000 $
+
+Khi suy luận thời gian thực (`ConformalEngine.predict_triage`), hệ thống đồng thời xuất tập nhãn Conformal $C(x)$ từ $(hat(q)_0, hat(q)_1)$ cùng p-values (`p_value_legit`, `p_value_fraud`) để định lượng bất định, và dùng trực tiếp cặp ngưỡng chi phí $(tau_1^*, tau_2^*)$ để phân luồng quyết định (`APPROVE` khi $hat(p) < 0.0050$, `BLOCK` khi $hat(p) >= 0.9000$, và `STEP_UP_2FA` cho vùng giữa).
 
 #pagebreak()
 
@@ -162,25 +162,21 @@ Toàn bộ quy trình hiệu chuẩn và phân luồng rủi ro được tổng 
 #pagebreak()
 
 == 3.7. Hiện thực đường ống phòng thủ 4 tầng và Kỹ thuật tối ưu hóa 1-row
-Hệ thống hiện thực hóa đường ống phòng vệ 4 tầng tuân thủ nguyên lý Fast-Fail:
-- *Layer 1 (Schema Validator - Pydantic):* Kiểm tra tính toàn vẹn kiểu dữ liệu và biên số tiền ($0 < A <= 10^6$), ngắt lỗi HTTP 422 trong $< 2.0 "ms"$.
-- *Layer 2 (Blocking Rule Engine):* Kiểm tra danh sách đen (Blacklist Card/IP) và giới hạn tần suất (Sliding Window Velocity Limiter: tối đa 2 giao dịch trong 30 giây), ngắt lỗi HTTP 403 trong $< 3.0 "ms"$.
-- *Layer 3 (Idempotency Cache SHA-256):* Băm nội dung payload giao dịch thành chuỗi mã hóa SHA-256, tái sử dụng kết quả trong 300 giây nhằm chống lại các sự cố người dùng bấm liên tiếp nút thanh toán khi mạng chập chờn, phản hồi trong $< 2.0 "ms"$.
-- *Layer 4 (Conformal ML Inference):* Thực thi suy luận LightGBM và định chuẩn Conformal 3 ngã rẽ.
+Hệ thống hiện thực hóa đường ống phòng vệ 4 tầng tuân thủ nguyên lý Fast-Fail (`src/usecase/triage_service.py`):
+- *Layer 1 (Schema Validator - Pydantic):* Kiểm tra tính toàn vẹn kiểu dữ liệu, mã ngành hàng (`W, C, R, H, S`) và biên số tiền ($0 < A <= 10^6$), ngắt lỗi HTTP 422.
+- *Layer 2 (Blocking Rule Engine):* Kiểm tra danh sách đen (Blacklist Card/IP) và giới hạn tần suất (`RuleEngine`: tối đa $5$ giao dịch trong cửa sổ trượt $10.0$ giây theo `card_id` hoặc mã băm SHA-256 số thẻ ở luồng mô phỏng dashboard), ngắt lỗi HTTP 403 trong $< 3.0 "ms"$.
+- *Layer 3 (Idempotency Cache SHA-256):* Băm nội dung payload giao dịch thành chuỗi mã hóa SHA-256 (`IdempotencyCache` với TTL $300$ giây), tái sử dụng kết quả cũ nhằm chống lỗi gửi trùng khi mạng chập chờn, phản hồi trong $< 3.0 "ms"$.
+- *Layer 4 (Conformal ML Inference):* Thực thi suy luận LightGBM, định chuẩn Mondrian Conformal 3 ngã rẽ và tùy chọn trích xuất đóng góp đặc trưng TreeSHAP (`pred_contrib=True`) khi `explain=True`.
 
-*Kỹ thuật tối ưu hóa độ trễ 1-row (Template Caching & In-place Injection):*
-Trong quá trình xử lý thời gian thực, việc khởi tạo một đối tượng DataFrame mới gồm 440 cột cho từng giao dịch mất tới xấp xỉ $80 "ms"$. Chúng tôi giải quyết triệt để nút thắt cổ chai này bằng cách tạo sẵn một mẫu mảng tĩnh trong bộ nhớ (`self._template`). Khi có giao dịch mới đến, hệ thống chỉ sao chép con trỏ tham chiếu và ghi đè trực tiếp các giá trị số vào vùng nhớ tương ứng. Kỹ thuật này giúp hạ thời gian tạo hàng dữ liệu đặc trưng từ $80 "ms"$ xuống chỉ còn *$2.2 "ms"$*, giúp độ trễ đuôi $p_99$ của toàn hệ thống duy trì ổn định ở mức *$27.57 "ms"$*.
+*Kỹ thuật chuẩn bị hàng đặc trưng 1-row (`self._template`):*
+Để tránh chi phí khởi tạo cấu trúc $440$ cột lặp đi lặp lại trong thời gian thực, `PaymentTriageService.__init__` dựng sẵn mẫu từ điển tĩnh `self._template` gồm các mảng NumPy `float32` (`NaN`) cho biến số và `pd.Categorical([None])` cho $31$ biến phân loại. Khi xử lý một yêu cầu API trực tuyến mới không kèm bối cảnh lịch sử đầy đủ, `_prepare_feature_row` sao chép nông template này và điền các biến có sẵn từ request (cùng giá trị mặc định cho biến thống kê vắng mặt như `card_freq=1.0`, `amt_to_mean_card1 = A / 135.0`, `hour_of_day=12.0`, `day_of_week=3.0`). Trong luồng kiểm toán/demo mẫu kiểm thử thực tế (`/api/v1/demo/payments` và `/api/v1/test-transactions/{id}`), toàn bộ vector đặc trưng được nạp trực tiếp từ bản ghi Parquet hoặc file JSON trích xuất trước.
 
 #pagebreak()
 
-== 3.8. Quy trình tương tác người dùng và Giao diện hai phân hệ
-Để khép kín vòng đời quản trị rủi ro trong Hệ thống Thông tin, hệ thống cung cấp giao diện tương tác hai phân hệ:
-+ *Phân hệ Khách hàng (Customer Checkout Simulator):*
-  - Hỗ trợ mô phỏng giao dịch mua hàng qua nhập thẻ hoặc quét mã thanh toán.
-  - Khi giao dịch rơi vào vùng an toàn ($P < 0.5\%$): Hệ thống thông báo phê duyệt tức thì không ma sát.
-  - Khi giao dịch rơi vào vùng bất định ($0.5\% <= P < 90\%$): Hệ thống tự động kích hoạt hộp thoại Modal yêu cầu người dùng nhập mã xác thực OTP gửi qua tin nhắn SMS.
-  - Khi giao dịch có nguy cơ gian lận cao ($P >= 90\%$): Hệ thống hiển thị cảnh báo từ chối thanh toán với lý do an ninh minh bạch.
-+ *Phân hệ Quản trị viên Ngân hàng (Risk Control Tower):*
-  - Bảng điều khiển giám sát thời gian thực hiển thị tỷ lệ phân phối 3 ngã rẽ qua biểu đồ động Chart.js.
-  - Theo dõi tỷ lệ ngắt lỗi sớm ở các tầng ngoài cùng (Early Fast-Fail Exit Rate) nhằm đánh giá mức độ tiết kiệm tải CPU.
+== 3.8. Quy trình tương tác người dùng và Hệ sinh thái giao diện kiểm toán
+Để phục vụ cả vận hành mô phỏng thanh toán lẫn kiểm toán minh bạch mô hình học máy, lớp Entrypoint (`src/entrypoint/api/app.py`) cung cấp bộ giao diện đa phân hệ:
++ *Bảng điều khiển & Mô phỏng trực tiếp (`/dashboard`):* Kết hợp giữa luồng gửi giao dịch mô phỏng (`/api/v1/simulation/triage` dùng `DashboardSimulationRequest`), hiển thị trạng thái nhận diện biến phân loại (`recognized`, `unseen`, `not_provided`), biểu đồ đóng góp SHAP (`feature_effects`), hộp thoại xác thực OTP (`123456`) và tháp giám sát telemetry thời gian thực (`/api/v1/telemetry/stats`).
++ *Trang thanh toán giải trình (`/checkout` & `/evidence`):* Mô phỏng giỏ hàng với 3 thẻ thử nghiệm ánh xạ tới các giao dịch IEEE-CIS mẫu (`models/demo_ieee_{low,medium,high}.json`), kèm bảng đối chiếu kết quả thực nghiệm Offline và phân tích đóng góp từng đặc trưng.
++ *Trình kiểm tra tập kiểm thử OOT (`/test-transactions`):* Cho phép tìm kiếm, xem $434$ trường dữ liệu thô (`/raw`) và phát lại bất kỳ giao dịch nào từ ngày $>= 150$ trong tập Parquet để đối chiếu xác suất LightGBM, tập nhãn Conformal và giá trị SHAP theo từng trường (`src/usecase/test_transaction.py`).
++ *Bản thử nghiệm lưu trạng thái SQLite (`/stateful`):* Giao diện thử nghiệm độc lập (`StatefulStore` trên `data/stateful/payments.sqlite3`) dùng mã băm SHA-256 cho số thẻ/email, bảo đảm giao dịch đồng thời `BEGIN IMMEDIATE` và lũy đẳng `request_id` (HTTP 409 nếu xung đột nội dung) để kiểm chứng mô hình Student 12 đặc trưng.
   - Bảng nhật ký kiểm toán giao dịch (Audit Stream) lưu vết chi tiết từng quyết định, điểm bất thường và tầng phòng thủ đã xử lý.

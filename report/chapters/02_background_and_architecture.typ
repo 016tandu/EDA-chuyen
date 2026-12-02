@@ -65,20 +65,20 @@ $ hat(q) = "Quantile"(frac(ceil((n + 1)(1 - alpha)), n), {s_1, s_2, dots, s_n}) 
 == 2.4. Lý thuyết Tối ưu hóa chi phí bất đối xứng (Cost-Sensitive Learning)
 Học máy tối ưu chi phí (Cost-Sensitive Learning) nghiên cứu việc kết hợp ma trận tổn thất tài chính vào quá trình ra quyết định. Thay vì coi mọi sai số đều có giá trị ngang nhau, định lý của Charles Elkan chỉ ra rằng quyết định tối ưu phải là quyết định cực tiểu hóa kỳ vọng tổn thất tài chính (Conditional Expected Loss).
 
-Trong đề tài này, ma trận chi phí được thiết lập dựa trên chi phí kinh doanh thực tế của cổng thanh toán thương mại điện tử:
-- Chi phí chấp thuận đúng giao dịch hợp lệ: $C("Approve", Y=0) = 0$ USD.
-- Chi phí gửi mã thử thách OTP 2FA: $C("2FA", Y=0) = C("2FA", Y=1) = c_("otp")$ (xấp xỉ $0.05$ USD chi phí SMS Gateway).
-- Chi phí chặn nhầm khách hàng hợp lệ (Customer Friction Cost): $C("Block", Y=0) = c_("fric")$ (khoảng $5.00$ USD).
-- Chi phí bỏ lọt gian lận (Fraud Loss & Chargeback Fee): $C("Approve", Y=1) = "TransactionAmt" + c_("chargeback")$.
+Trong đề tài này, ma trận chi phí (`CostMatrix` trong `src/domain/cost_matrix.py`) được thiết lập với các tham số cụ thể sau:
+- Chi phí chấp thuận đúng giao dịch hợp lệ (`cost_tn`): $C("Approve", Y=0) = 0.0$ USD.
+- Chi phí thử thách xác thực OTP 2FA trên khách hàng hợp lệ (`cost_step_up_legit`): $C("2FA", Y=0) = 0.20$ USD; trên giao dịch gian lận (`cost_step_up_fraud`): $C("2FA", Y=1) = 0.50$ USD (với giả định mô hình hóa rằng lớp 2FA ngăn chặn được giao dịch gian lận chuyển vào tầng giữa).
+- Chi phí chặn nhầm khách hàng hợp lệ (`cost_fp`): $C("Block", Y=0) = 5.00$ USD; chi phí xử lý khi chặn đúng gian lận (`cost_tp`): $C("Block", Y=1) = 1.00$ USD.
+- Chi phí bỏ lọt gian lận (Fraud Loss): $C("Approve", Y=1) = "TransactionAmt"$.
 
 #pagebreak()
 
 == 2.5. Nguyên lý Kiến trúc sạch (Clean Architecture) trong HTTT Tài chính
-Để đảm bảo tính độc lập giữa nghiệp vụ cốt lõi và các công nghệ bên ngoài (frameworks, databases, web servers), hệ thống được xây dựng tuân thủ nghiêm ngặt nguyên lý *Clean Architecture* (Kiến trúc sạch) gồm 4 vòng tròn đồng tâm:
-+ *Lớp Thực thể Doanh nghiệp (Domain Layer):* Chứa đựng các quy tắc nghiệp vụ bất biến, độc lập hoàn toàn với framework bên ngoài. Bao gồm ma trận chi phí (`CostMatrix`), các thực thể phân loại rủi ro (`TriageDecision`, `Transaction`) và cấu trúc tập dự đoán Conformal (`ConformalPredictionSet`).
-+ *Lớp Trường hợp Sử dụng (Usecase Layer):* Điều phối luồng dữ liệu nghiệp vụ của hệ thống. Bao gồm dịch vụ định chuẩn Conformal (`ConformalEngine`), kỹ nghệ đặc trưng (`FeatureEngineeringPipeline`) và bộ điều phối thanh toán 4 tầng (`PaymentTriageService`).
-+ *Lớp Tiếp hợp (Adapter Layer):* Chuyển đổi dữ liệu giữa định dạng nội bộ và các dịch vụ ngoại vi. Bao gồm kho lưu trữ mô hình (`ModelRepository`), bộ đệm bất biến lũy đẳng (`IdempotencyCache`), động cơ quy tắc an ninh (`RuleEngine`) và bộ thu thập viễn trắc (`TelemetryCollector`).
-+ *Lớp Cổng vào (Entrypoint Layer):* Điểm tiếp nhận tương tác trực tiếp với người dùng và hệ thống cổng thanh toán. Bao gồm ứng dụng web FastAPI (`app.py`), bộ lọc kiểm tra cú pháp Pydantic (`schemas.py`) và giao diện điều khiển hai phân hệ (`dashboard.html`).
+Để đảm bảo tính độc lập giữa nghiệp vụ cốt lõi và các công nghệ bên ngoài (frameworks, databases, web servers), hệ thống được xây dựng tuân thủ nghiêm ngặt nguyên lý *Clean Architecture* (Kiến trúc sạch) gồm 4 lớp tương ứng với cấu trúc thư mục `src/`:
++ *Lớp Thực thể Doanh nghiệp (`src/domain`):* Chứa đựng các quy tắc nghiệp vụ bất biến, độc lập hoàn toàn với framework bên ngoài. Bao gồm ma trận chi phí (`CostMatrix`), phân loại quyết định (`TriageDecision`), thực thể giao dịch (`TransactionRecord`, `TriageResult`) và cấu trúc định chuẩn (`ConformalPredictionSet`, `ConformalCalibrationConfig`, `CalibrationArtifacts`).
++ *Lớp Trường hợp Sử dụng (`src/usecase`):* Điều phối luồng xử lý và huấn luyện. Bao gồm động cơ Conformal (`ConformalEngine`), kỹ nghệ đặc trưng (`feature_engineering.py`, `causal_features.py`), huấn luyện mô hình cơ sở (`baseline_model.py`), truy xuất kiểm thử (`test_transaction.py`) và bộ điều phối 4 tầng (`PaymentTriageService`).
++ *Lớp Tiếp hợp (`src/adapter`):* Chuyển đổi dữ liệu và quản lý trạng thái ngoại vi. Bao gồm kho nạp mô hình (`ModelRepository`), bộ đệm lũy đẳng SHA-256 (`IdempotencyCache`), động cơ quy tắc an ninh (`RuleEngine`), bộ thu thập viễn trắc (`TelemetryCollector`) và kho lưu trữ SQLite thử nghiệm (`StatefulStore`).
++ *Lớp Cổng vào (`src/entrypoint`):* Điểm tiếp nhận tương tác API và giao diện web. Bao gồm ứng dụng FastAPI (`app.py`), bộ lọc kiểm tra cú pháp Pydantic (`schemas.py`) cùng các giao diện HTML (`dashboard.html`, `checkout.html`, `evidence.html`, `test-transactions.html`, `stateful.html`).
 
 #pagebreak()
 

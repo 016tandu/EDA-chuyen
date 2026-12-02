@@ -239,22 +239,22 @@
 
     Khóa luận này đề xuất một khung giải pháp toàn diện kết hợp giữa lý thuyết *Mondrian Split Conformal Prediction* và *Tối ưu hóa Chi phí Bất đối xứng (Cost-Sensitive Matrix)* để giải bài toán phân loại 3 ngã rẽ (3-Way Triage: Duyệt tự động, Thử thách OTP 2FA, và Chặn đứng). Hệ thống được hiện thực hóa theo kiến trúc phòng thủ 4 tầng Fast-Fail (Schema #sym.arrow.r Rule Engine #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML) đáp ứng nghiêm ngặt cam kết thời gian thực ($p_99 < 40 "ms"$).
 
-    Thực nghiệm trên 590,540 giao dịch thực tế từ bộ dữ liệu chuẩn IEEE-CIS Fraud Detection chứng minh rằng giải pháp đề xuất giúp giảm thiểu tổn thất tài chính thực tế từ 392,641.78 USD xuống còn 21,456.57 USD (*giảm 94.54%*), đạt tỷ lệ chặn gian lận *96.13%*, đồng thời đảm bảo độ phủ toán học nghiêm ngặt ở mức danh nghĩa 95% và độ trễ đuôi $p_99 = 27.57 "ms"$.
+    Thực nghiệm trên 590,540 giao dịch thực tế từ bộ dữ liệu chuẩn IEEE-CIS Fraud Detection chứng minh rằng giải pháp đề xuất giúp giảm thiểu tổn thất tài chính thực tế trên tập kiểm thử OOT (94,636 giao dịch) từ 392,641.78 USD xuống còn 21,456.57 USD (*giảm 94.54%*, với giả định xác thực 2FA chặn thành công các giao dịch gian lận ở tầng giữa), đạt tỷ lệ chặn/bắt giữ gian lận *96.13%*, đồng thời đảm bảo độ phủ thực nghiệm *94.27%* (hợp lệ) và *93.94%* (gian lận) cùng độ trễ đuôi $p_99 = 30.25 "ms"$ (kiểm thử Stage 4) và $35.89 "ms"$ (kiểm thử tải Stage 3), đạt cam kết SLA $< 40 "ms"$. Bên cạnh đó, hệ thống tích hợp giải trình TreeSHAP (`pred_contrib=True`), công cụ truy xuất kiểm toán tập kiểm thử (`/test-transactions`) và các thí nghiệm PoC trích xuất đặc trưng nhân quả kèm lưu vết SQLite (`/stateful`).
 
     #v(0.3cm)
-    *Từ khóa:* Phân loại gian lận, Dự đoán Conformal, Mondrian Conformal Prediction, Tối ưu hóa chi phí, Kiến trúc Fast-Fail, Thời gian thực.
+    *Từ khóa:* Phân loại gian lận, Dự đoán Conformal, Mondrian Conformal Prediction, Tối ưu hóa chi phí, Kiến trúc Fast-Fail, Giải trình SHAP, Thời gian thực.
 
     #v(1.0cm)
 
     #heading(level: 1, numbering: none)[ABSTRACT]
     In the era of digital payments, online credit card fraud incurs billions of dollars in losses annually. Conventional machine learning fraud detection systems rely on point-probability estimates coupled with a rigid binary classification threshold (e.g., $p >= 0.5$). This standard approach exhibits two fundamental limitations: (1) Inability to mathematically quantify prediction uncertainty for borderline transactions; and (2) Disregard for asymmetric financial costs (the loss from missed fraud significantly outweighs the friction cost of a two-factor authentication challenge).
 
-    This graduation thesis presents an architectural design and implementation of a *Multi-Tier Real-Time Fraud Defense System with Conformal Statistical Guarantees* for e-commerce payment platforms. By incorporating *Mondrian Split Conformal Prediction*, the framework produces mathematically guaranteed prediction sets under a prescribed coverage level ($1 - alpha$). These prediction sets are subsequently mapped into an optimal 3-way triage mechanism (Automated Approve, Step-Up 2FA Challenge, and Immediate Block) via an empirical cost minimization matrix. The production system is engineered under Clean Architecture with a 4-layer Fast-Fail pipeline (Schema #sym.arrow.r Security Rules #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML).
+    This graduation thesis presents an architectural design and implementation of a *Multi-Tier Real-Time Fraud Defense System with Conformal Statistical Guarantees* for e-commerce payment platforms. By incorporating *Mondrian Split Conformal Prediction*, the framework produces mathematically guaranteed prediction sets under a prescribed coverage level ($1 - alpha$), alongside a cost-minimizing 3-way triage policy (Automated Approve, Step-Up 2FA Challenge, and Immediate Block). The production system is engineered under Clean Architecture with a 4-layer Fast-Fail pipeline (Schema #sym.arrow.r Security Rules #sym.arrow.r Idempotency Cache #sym.arrow.r Conformal ML), integrated with LightGBM TreeSHAP explainability, an OOT test-set inspector, and a causal/SQLite Student PoC track.
 
-    Empirical benchmarks on 590,540 real-world transactions from the benchmark IEEE-CIS Fraud Detection dataset demonstrate that our proposed framework cuts financial losses from \$392,641.78 down to \$21,456.57 USD (*a 94.54% reduction*), intercepts *96.13%* of all fraudulent transactions, and sustains a $p_99$ tail latency of *27.57ms*, well within high-throughput industrial SLAs.
+    Empirical benchmarks on 590,540 real-world transactions from the IEEE-CIS Fraud Detection dataset demonstrate that on the 94,636 out-of-time test set, the proposed policy cuts modeled financial losses from \$392,641.78 down to \$21,456.57 USD (*a 94.54% reduction*, assuming 2FA intercepts flagged fraud), catches *96.13%* of fraudulent transactions, achieves *94.27%* (legit) and *93.94%* (fraud) empirical coverage, and sustains $p_99$ latencies of *30.25ms* (Stage 4 suite) and *35.89ms* (Stage 3 suite), within the $< 40 "ms"$ SLA.
 
     #v(0.3cm)
-    *Keywords:* Fraud Detection, Conformal Prediction, Mondrian Calibration, Cost-Sensitive Learning, Fast-Fail Architecture, Real-Time Inference.
+    *Keywords:* Fraud Detection, Conformal Prediction, Mondrian Calibration, Cost-Sensitive Learning, Fast-Fail Architecture, TreeSHAP Explainability, Real-Time Inference.
   ]
 
   pagebreak()
