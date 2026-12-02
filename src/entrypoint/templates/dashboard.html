@@ -21,57 +21,62 @@ dialog{width:min(420px,calc(100% - 24px));padding:23px;border:1px solid var(--li
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/payment/workbench.css">
-<script src="/assets/payment/transaction.js"></script>
+<script src="/assets/payment/transaction.js?v=7"></script>
 </head>
 <body class="workbench">
 <div class="shell">
 <aside class="sidebar">
   <a href="#tong-quan" class="brand"><span class="mark" aria-hidden="true">◈</span> Payment Shield</a>
-  <nav class="nav" aria-label="Điều hướng"><a href="#mo-phong" aria-current="location"><span aria-hidden="true">◇</span> Mô phỏng</a><a href="#giam-sat"><span aria-hidden="true">▤</span> Giám sát</a><a href="/checkout"><span aria-hidden="true">&#9671;</span> Trang thanh toán</a><a href="/evidence"><span aria-hidden="true">▤</span> Giải thích và đánh giá</a></nav>
+  <nav class="nav" aria-label="Điều hướng"><a href="#mo-phong" aria-current="location"><span aria-hidden="true">◇</span> Mô phỏng</a><a href="#giam-sat"><span aria-hidden="true">▤</span> Giám sát</a><a href="/test-transactions"><span aria-hidden="true">▤</span> Dữ liệu kiểm thử</a><a href="/checkout"><span aria-hidden="true">&#9671;</span> Trang thanh toán</a><a href="/stateful"><span aria-hidden="true">▤</span> Thử lịch sử Student</a><a href="/evidence"><span aria-hidden="true">▤</span> Giải thích và đánh giá</a></nav>
   <div class="sidebar-foot"><strong>IEEE-CIS Fraud Detection</strong>LightGBM · Mondrian Conformal</div>
 </aside>
 <main id="tong-quan">
   <div class="topline"><span>Bảng điều khiển</span><span id="connection" class="connection" role="status">Đang kết nối API</span></div>
   <header class="hero"><div><h1>Điều phối rủi ro thanh toán</h1><p>Chạy giao dịch mẫu, đối chiếu điểm LightGBM và theo dõi từng tầng xử lý.</p></div></header>
   <section id="mo-phong">
-    <div class="section-head"><h2>Kiểm thử kỹ thuật</h2><div class="demo-actions"><a class="button primary" id="new-transaction" href="/checkout">+ Giao dịch mới</a></div></div>
+    <div class="section-head"><h2>Mô phỏng giao dịch</h2><div class="demo-actions"><a class="button" href="/test-transactions">Xem danh sách giao dịch kiểm thử</a><a class="button primary" id="new-transaction" href="/checkout">+ Giao dịch mới</a></div></div>
     <div class="workspace">
       <form id="checkout" class="card">
-        <div class="card-head"><div><h3>Yêu cầu thanh toán</h3><p class="sub">Nhập giao dịch để kiểm thử. Mã giao dịch chỉ dùng để theo dõi.</p></div><span class="icon" aria-hidden="true">▱</span></div>
+        <div class="card-head"><div><h3>Thông tin thanh toán</h3><p class="sub">Nhập giao dịch giả lập. Mã giao dịch được tạo khi gửi.</p></div><span class="icon" aria-hidden="true">▱</span></div>
         <div class="form-grid">
-          <label>Số tiền (USD)<input name="transaction_amt" type="number" step="0.01" required></label>
-          <label>Mã nhóm thẻ<input name="card1" type="number" step="1" required></label>
-          <label>Mã giao dịch<input name="transaction_id" type="number" readonly></label>
+          <label>Số tiền (USD)<input name="transaction_amt" type="number" min="0.01" max="1000000" step="0.01" required></label>
+          <label>Số thẻ giả lập<input name="card_number" inputmode="numeric" maxlength="23" placeholder="13–19 chữ số" required></label>
+          <label>Email<input name="email" type="email" maxlength="100" required></label>
+          <label>Địa chỉ thanh toán<input name="address" maxlength="250" required></label>
+          <label>Mạng thẻ<select name="card_network"><option value="visa">Visa</option><option value="mastercard">Mastercard</option><option value="discover">Discover</option><option value="american express">American Express</option></select></label>
+          <label>Loại thẻ<select name="card_type"><option value="credit">Credit</option><option value="debit">Debit</option></select></label>
         </div>
-        <details id="card-details"><summary>Thông tin thẻ và thiết bị</summary><div class="form-grid">
+        <details id="card-details"><summary>Thông tin kết nối giả lập</summary><div class="form-grid">
           <label>Địa chỉ IP<input name="client_ip" maxlength="45"></label>
-          <label>Mạng thẻ<select name="card4"><option value="visa">Visa</option><option value="mastercard">Mastercard</option><option value="discover">Discover</option><option value="american express">American Express</option></select></label>
-          <label>Loại thẻ<select name="card6"><option value="credit">Credit</option><option value="debit">Debit</option></select></label>
-          <label>Nhóm sản phẩm<select name="product_cd"><option>W</option><option>C</option><option>R</option><option>H</option><option>S</option></select></label>
-          <label>Mã phụ thẻ (card2)<input name="card2" type="number" min="0" max="999" step="any"></label>
-          <label>Mã quốc gia thẻ (card3)<input name="card3" type="number" min="0" max="999" step="any"></label>
-          <label>Mã vùng thanh toán (addr1)<input name="addr1" type="number" min="0" max="9999" step="any"></label>
-          <label>Mã quốc gia thanh toán (addr2)<input name="addr2" type="number" min="0" max="999" step="any"></label>
-          <label>Thiết bị (DeviceInfo)<input name="device_info" maxlength="100"></label>
+          <label>Loại thiết bị<select name="device_type"><option value="">Chưa xác định</option><option value="desktop">Máy tính</option><option value="mobile">Điện thoại / máy tính bảng</option></select></label>
+          <label>Thông tin thiết bị<input name="device_info" maxlength="100" placeholder="Ví dụ: Windows, iOS Device"></label>
         </div>
-        <label class="feature-input">Tín hiệu IEEE-CIS (JSON)<textarea name="features" rows="3" placeholder='{"D8": 932.08, "V64": 1}'></textarea></label>
-        <p id="features-error" class="error-text" role="status"></p>
         </details>
+        <p class="hint">Dùng thẻ giả lập. IP được kiểm tra theo quy tắc; địa chỉ chưa đưa vào mô hình. Số thẻ dùng để kiểm tra tần suất, mã thẻ mô hình dùng giá trị mặc định.</p>
+        <p id="simulation-error" class="error-text" role="alert"></p>
         <button type="submit" id="submit" class="button primary wide">Phân tích giao dịch</button>
         <button type="button" id="replay" class="button wide" hidden>Gửi lại cùng yêu cầu</button>
       </form>
       <article class="card result" aria-labelledby="result-title">
         <div class="card-head"><div><h3 id="result-title">Giải thích quyết định</h3><p class="sub" id="result-id">Kết quả từ API phân luồng</p></div><span class="icon" aria-hidden="true">◈</span></div>
         <div id="outcome" class="outcome" role="status"><strong id="decision">Chờ giao dịch</strong><p id="reason">Chạy một kịch bản để xem cách hệ thống xử lý.</p></div>
+        <p id="device-explanation" class="hint" hidden></p>
         <div><div class="row-between scoreline"><span>Điểm rủi ro LightGBM</span><strong id="score">—</strong></div><div class="scale" aria-hidden="true"><span id="pin" class="pin" hidden></span></div>
           <div class="scale-key" id="thresholds" hidden></div>
         </div>
         <div class="facts"><div class="fact">Tập nhãn Conformal<strong id="labels">—</strong></div><div class="fact">Độ trễ API<strong id="latency">—</strong></div></div>
         <ol class="pipeline" aria-label="Các tầng xử lý" id="pipeline"><li>Đầu vào</li><li>Luật an ninh</li><li>Bộ nhớ đệm</li><li>LightGBM</li></ol>
         <button type="button" id="open-otp" class="button" hidden>Nhập mã OTP demo</button>
+        <section id="explanation-panel" class="explanation-panel" hidden>
+          <h3>Hệ thống đã xử lý như thế nào?</h3>
+          <div id="transaction-explanation"></div>
+          <div id="model-analysis"></div>
+          <a id="transaction-detail-link" href="/evidence">Xem lại giao dịch này</a>
+        </section>
         <details id="risk-details" hidden>
           <summary>Yếu tố ảnh hưởng đến điểm</summary>
           <ul class="risk-factors" id="risk-factors"></ul>
+          <p class="hint">Đây là các đặc trưng có đóng góp lớn nhất theo mô hình. Hướng tăng hoặc giảm được tính trên thang log-odds, chưa phải số phần trăm và không chứng minh nguyên nhân gian lận. Một số mã đã được ẩn danh trong IEEE-CIS.</p>
         </details>
       </article>
     </div>
@@ -112,7 +117,7 @@ const decisions = {
 const layers = ["LAYER_1_SCHEMA", "LAYER_2_RULE", "LAYER_3_CACHE", "LAYER_4_CONFORMAL_ML"];
 const layerNames = ["Đầu vào", "Luật an ninh", "Bộ nhớ đệm", "Mô hình"];
 const barKeys = Object.keys(decisions);
-let nextId = Date.now(), lastPayload, pendingId, running = false, refreshing = false;
+let lastPayload, pendingId, running = false, refreshing = false;
 function controls() {
   for (const button of [$("submit"), $("replay")]) button.disabled = running;
   $("open-otp").disabled = running;
@@ -124,13 +129,34 @@ function showOutcome(title, reason, tone = "") {
 }
 function display(status, data, id) {
   const failed = status === 403 || status === 422;
-  const [title, tone] = decisions[data.decision] || decisions.FAST_FAIL_ERROR;
+  const [title, tone] = status === 403
+    ? ["Chặn bởi quy tắc", "bad"]
+    : decisions[data.decision] || decisions.FAST_FAIL_ERROR;
   showOutcome(title, failed ? (typeof data.message === "string" ? "Lý do: " + data.message : "Dữ liệu không qua bước kiểm tra.") : ({
     APPROVE: "Điểm mô hình dưới ngưỡng duyệt.",
     STEP_UP_2FA: "Điểm mô hình nằm giữa hai ngưỡng quyết định.",
     BLOCK: "Lý do: " + data.message
   })[data.decision], tone);
+  renderTransactionExplanation($("transaction-explanation"), data, data.explanation_inputs);
+  renderModelAnalysis($("model-analysis"), failed ? null : data.model_analysis, data.fraud_probability);
+  if (data.payment_status === "AUTHORIZED") {
+    const note = document.createElement("p");
+    note.textContent = "Giao dịch này đã xác thực OTP thành công.";
+    $("transaction-explanation").append(note);
+    showOutcome("Đã xác thực", "OTP mô phỏng đã hoàn tất cho giao dịch này.", "good");
+  }
+  $("explanation-panel").hidden = false;
+  $("transaction-detail-link").hidden = id == null;
+  if (id != null) $("transaction-detail-link").href = "/evidence?id=" + encodeURIComponent(id);
   const score = failed ? null : data.fraud_probability;
+  const deviceMessages = {
+    recognized: "Thông tin thiết bị được mô hình nhận diện. Loại thiết bị được xử lý riêng.",
+    unseen: "Thông tin thiết bị chưa có trong dữ liệu huấn luyện nên mô hình coi là thiếu. Loại thiết bị được xử lý riêng.",
+    not_provided: "Thông tin thiết bị chưa được nhập. Loại thiết bị được xử lý riêng.",
+    unavailable: "Chưa kiểm tra được thông tin thiết bị có trong dữ liệu huấn luyện hay không.",
+  };
+  $("device-explanation").hidden = failed || !deviceMessages[data.device_info_status];
+  $("device-explanation").textContent = failed ? "" : (deviceMessages[data.device_info_status] || "");
   const policy = data.decision_thresholds;
   $("thresholds").hidden = !policy;
   if (policy) {
@@ -142,7 +168,7 @@ function display(status, data, id) {
     document.querySelector(".scale").style.setProperty("--block", block + "%");
   }
   renderRiskFactors($("risk-factors"), data.feature_contributions);
-  $("risk-details").hidden = !data.feature_contributions?.length;
+  $("risk-details").hidden = !!data.model_analysis || !data.feature_contributions?.length;
   $("score").textContent = score == null ? "—" : number.format(score * 100) + "%";
   $("pin").hidden = score == null;
   $("pin").style.left = (score == null ? 0 : Math.max(0, Math.min(score * 100, 100))) + "%";
@@ -154,8 +180,8 @@ function display(status, data, id) {
     if (index === step) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   });
-  $("result-id").textContent = "#" + id + (data.cache_hit ? " · Kết quả từ bộ nhớ đệm" : "");
-  pendingId = data.decision === "STEP_UP_2FA" ? data.transaction_id : null;
+  $("result-id").textContent = (id == null ? "Không có mã giao dịch" : "#" + id) + (data.cache_hit ? " · Kết quả từ bộ nhớ đệm" : "");
+  pendingId = data.decision === "STEP_UP_2FA" && data.payment_status !== "AUTHORIZED" ? data.transaction_id : null;
   $("open-otp").hidden = pendingId == null;
 }
 async function json(path, data) {
@@ -175,14 +201,16 @@ async function analyze(payload) {
   $("pin").hidden = true;
   $("thresholds").hidden = true;
   $("risk-details").hidden = true;
-  $("result-id").textContent = "#" + payload.transaction_id;
+  $("device-explanation").hidden = true;
+  $("explanation-panel").hidden = true;
+  $("result-id").textContent = "Đang tạo giao dịch";
   for (const step of $("pipeline").children) { step.className = ""; step.removeAttribute("aria-current"); }
   showOutcome("Đang xử lý", "Đang chờ phản hồi từ API.");
   try {
-    const [status, data] = await json("checkout/triage", payload);
+    const [status, data] = await json("simulation/triage", payload);
     if (status !== 200 && status !== 403 && status !== 422) throw new Error("HTTP " + status);
-    display(status, data, payload.transaction_id);
-    lastPayload = status === 200 ? payload : null;
+    display(status, data, data.transaction_id ?? payload.transaction_id);
+    lastPayload = status === 200 ? {...payload, transaction_id: data.transaction_id} : null;
     $("replay").hidden = !lastPayload;
   } catch {
     lastPayload = null;
@@ -195,24 +223,19 @@ async function analyze(payload) {
     refresh();
   }
 }
-function payloadFromForm() {
-  return transactionPayload(form, Number(form.elements.transaction_id.value));
-}
 form.addEventListener("invalid", event => {
   if ($("card-details").contains(event.target)) $("card-details").open = true;
 }, true);
 form.addEventListener("submit", event => {
   event.preventDefault();
-  $("features-error").textContent = "";
-  try {
-    const payload = payloadFromForm();
-    form.elements.transaction_id.value = ++nextId;
-    analyze(payload);
-  } catch {
-    $("card-details").open = true;
-    $("features-error").textContent = "Nhập một đối tượng JSON với giá trị số, chuỗi hoặc null.";
-    form.elements.features.focus();
+  const payload = transactionPayload(form);
+  if (!/^[0-9]{13,19}$/.test(payload.card_number)) {
+    $("simulation-error").textContent = "Số thẻ giả lập cần có 13–19 chữ số.";
+    form.elements.card_number.focus();
+    return;
   }
+  $("simulation-error").textContent = "";
+  analyze(payload);
 });
 $("replay").addEventListener("click", () => { if (lastPayload) analyze(lastPayload); });
 $("open-otp").addEventListener("click", () => {
@@ -229,7 +252,7 @@ $("otp-form").addEventListener("submit", async event => {
   $("otp-error").textContent = "";
   const transactionId = pendingId;
   try {
-    const [status, data] = await json("checkout/verify-2fa", {
+    const [status, data] = await json("demo/transactions/" + transactionId + "/verify", {
       transaction_id:transactionId, otp_code:event.target.elements.otp_code.value
     });
     if (status !== 200) throw new Error("HTTP " + status);
@@ -239,6 +262,9 @@ $("otp-form").addEventListener("submit", async event => {
       pendingId = null;
       $("open-otp").hidden = true;
       showOutcome("Đã xác thực", "OTP mô phỏng thành công. Giao dịch được duyệt.", "good");
+      const note = document.createElement("p");
+      note.textContent = "Giao dịch này đã xác thực OTP thành công.";
+      $("transaction-explanation").append(note);
     }
   } catch {
     $("otp-error").textContent = "API chưa phản hồi. Hãy thử lại.";
@@ -323,7 +349,6 @@ for (const link of document.querySelectorAll(".nav a")) link.addEventListener("c
   for (const item of document.querySelectorAll(".nav a")) item.removeAttribute("aria-current");
   link.setAttribute("aria-current", "location");
 });
-form.elements.transaction_id.value = ++nextId;
 refresh();
 setInterval(refresh, 5000);
 </script>

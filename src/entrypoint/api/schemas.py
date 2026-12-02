@@ -4,6 +4,8 @@ Kiểm tra chặt chẽ định dạng, kiểu dữ liệu, ràng buộc biên t
 """
 
 from typing import Annotated, Optional, Dict, Any, List, Literal
+from uuid import UUID
+from ipaddress import ip_address
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -20,6 +22,7 @@ class CheckoutRequest(BaseModel):
     addr2: Optional[float] = Field(None, ge=0.0, le=999.0)
     client_ip: Optional[str] = Field(None, max_length=45)
     device_info: Optional[str] = Field(None, max_length=100)
+    device_type: Optional[Literal["desktop", "mobile"]] = None
     p_emaildomain: Optional[str] = Field(None, max_length=50)
     c1: Optional[float] = Field(None, ge=0.0)
     c2: Optional[float] = Field(None, ge=0.0)
@@ -69,6 +72,38 @@ class SimulatedPaymentRequest(BaseModel):
     cvv: str = Field(pattern=r"^\d{3,4}$")
 
 
+class DashboardSimulationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    transaction_id: Optional[int] = Field(None, gt=0, le=4503599627370495)
+    transaction_amt: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
+    card_number: str = Field(pattern=r"^[0-9]{13,19}$")
+    card_network: Literal["visa", "mastercard", "discover", "american express"]
+    card_type: Literal["credit", "debit"]
+    email: str = Field(min_length=3, max_length=100, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    address: str = Field(min_length=1, max_length=250)
+    client_ip: Optional[str] = Field(None, max_length=45)
+    device_info: Optional[str] = Field(None, max_length=100)
+    device_type: Optional[Literal["desktop", "mobile"]] = None
+
+    @field_validator("address")
+    @classmethod
+    def validate_address(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Địa chỉ không được để trống.")
+        return value
+
+    @field_validator("client_ip")
+    @classmethod
+    def validate_ip(cls, value: Optional[str]) -> Optional[str]:
+        return str(ip_address(value)) if value else None
+
+
+class StatefulPaymentRequest(SimulatedPaymentRequest):
+    request_id: UUID
+    card_type: Literal["credit", "debit"]
+
+
 class TriageResponse(BaseModel):
     transaction_id: int
     decision: str  # "APPROVE", "STEP_UP_2FA", "BLOCK"
@@ -82,6 +117,13 @@ class TriageResponse(BaseModel):
     reason_codes: List[str] = Field(default_factory=list)
     decision_thresholds: Optional[Dict[str, float]] = None
     feature_contributions: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+class SimulationTriageResponse(TriageResponse):
+    device_info_status: Literal["recognized", "unseen", "not_provided", "unavailable"]
+    explanation_inputs: Dict[str, Any]
+    payment_status: str
+    model_analysis: Dict[str, Any]
 
 
 class FastFailErrorResponse(BaseModel):

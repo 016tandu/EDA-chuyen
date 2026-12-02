@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra giao dịch IEEE-CIS</title><link rel="stylesheet" href="/assets/payment/demo.css">
+<script src="/assets/payment/transaction.js?v=7"></script></head>
+<body><header><a class="brand" href="/dashboard">◈ Payment Shield</a><nav><a href="/dashboard">Dashboard</a><a href="/checkout">Thanh toán giả lập</a></nav></header>
+<main><div class="heading"><span class="eyebrow">KIỂM THỬ MÔ HÌNH</span><h1>Danh sách giao dịch kiểm thử</h1><p>Danh sách bên dưới tự hiển thị. Chọn «Xem dữ liệu» ở một dòng bất kỳ để xem các trường và chạy mô hình; không cần biết mã giao dịch trước.</p></div>
+<section class="panel dataset-panel">
+<div class="dataset-heading"><div><h2>Danh sách giao dịch kiểm thử</h2><p class="note">Xem dữ liệu gốc của từng giao dịch và chọn giao dịch để chạy mô hình.</p></div><strong id="dataset-count" class="dataset-count">Đang tải…</strong></div>
+<form id="dataset-filter" class="dataset-filter">
+<label>Tìm mã giao dịch (không bắt buộc)<input name="query" inputmode="numeric" pattern="[0-9]*" maxlength="16" placeholder="Để trống để xem tất cả"></label>
+<label>Nhãn dữ liệu<select name="label"><option value="">Tất cả</option><option value="0">Hợp lệ (0)</option><option value="1">Gian lận (1)</option></select></label>
+<button type="submit" class="secondary">Tìm</button></form>
+<p id="dataset-error" class="error" role="alert"></p>
+<div class="tablewrap dataset-table"><table><thead><tr><th>Mã giao dịch</th><th>Ngày tương đối</th><th>Số tiền</th><th>Nhãn gốc</th><th></th></tr></thead><tbody id="dataset-rows"></tbody></table></div>
+<div class="pagination"><button type="button" id="previous" class="secondary">Trang trước</button><span id="page-status" role="status"></span><button type="button" id="next" class="secondary">Trang sau</button></div>
+</section>
+<section class="panel details"><form id="lookup" class="search">
+<label>Mã giao dịch trong IEEE-CIS<input name="transaction_id" inputmode="numeric" pattern="[0-9]+" maxlength="16" placeholder="Ví dụ: 3482916" required></label>
+<div class="lookup-actions"><button type="button" class="secondary" id="view-raw">Xem dữ liệu</button><button class="primary" id="run">Chạy mô hình</button></div></form>
+<p class="note">Bạn có thể chọn trực tiếp từ danh sách phía trên. Ô nhập mã chỉ dùng khi bạn đã biết mã muốn xem. Tập kiểm thử gồm các giao dịch từ ngày tương đối 150 trở đi.</p>
+<p class="error" id="error" role="alert"></p></section>
+<section id="raw-panel" class="panel details" hidden>
+<h2 id="raw-title">Dữ liệu giao dịch</h2><p class="note" id="raw-summary"></p>
+<label class="raw-filter">Tìm tên trường hoặc giá trị<input id="raw-filter" type="search" placeholder="Ví dụ: TransactionAmt, DeviceInfo"></label>
+<div class="tablewrap raw-table"><table><thead><tr><th>Trường</th><th>Giá trị gốc</th><th>Bảng dữ liệu</th></tr></thead><tbody id="raw-rows"></tbody></table></div>
+<p class="note" id="raw-count"></p><button type="button" class="primary" id="run-selected">Chạy mô hình cho giao dịch này</button></section>
+<div id="result" hidden aria-live="polite">
+<div class="evidence-grid details"><section class="panel"><span class="eyebrow">KẾT QUẢ</span><h2 id="decision"></h2><p id="reason"></p><div class="score"><span>Điểm LightGBM</span><strong id="score"></strong></div><p id="thresholds" class="thresholds"></p><p id="conformal" class="note"></p></section>
+<section class="panel"><span class="eyebrow">DỮ LIỆU GỐC</span><h2 id="label"></h2><p id="original"></p><p id="interpretation" class="note"></p></section></div>
+<section class="panel details"><h2>Phân tích điểm của giao dịch</h2><div id="model-analysis"></div></section></div>
+<section class="panel details"><h2>Cách đọc kết quả</h2><p>Đây là phát lại bản ghi kiểm thử trực tiếp qua LightGBM và bộ ngưỡng hiện tại. Trang này không gửi yêu cầu thanh toán và không chạy quy tắc IP, tần suất hoặc OTP thực tế.</p><p class="note">Nhãn gốc mô tả dữ liệu được cung cấp. Trường hợp yêu cầu OTP là một quyết định cần xác thực thêm, chưa tự nó khẳng định giao dịch gian lận hay hợp lệ.</p><p class="note">Theo pipeline đánh giá hiện tại, các thống kê nhóm được tính trên toàn bộ dữ liệu trước khi chia theo thời gian. Vì có thể chứa thông tin tương lai, kết quả này chưa phản ánh đánh giá online không rò rỉ.</p></section></main>
+<script>
+const $=id=>document.getElementById(id), form=$("lookup");
+const percent=value=>(value*100).toLocaleString("vi-VN",{maximumFractionDigits:4})+"%";
+const filter=$("dataset-filter"), pageSize=25;
+let offset=0, currentTotal=0, rawFields=[], listRequest=0, rawRequest=0, rawId=null, appliedQuery="", appliedLabel="";
+function td(value) { const node=document.createElement("td"); node.textContent=value; return node; }
+async function loadPage() {
+  const request=++listRequest;
+  $("dataset-error").textContent="";
+  $("dataset-count").textContent="Đang tải…";
+  $("previous").disabled=$("next").disabled=true;
+  const params=new URLSearchParams({offset:String(offset),limit:String(pageSize),query:appliedQuery});
+  if(appliedLabel) params.set("label",appliedLabel);
+  try {
+    const response=await fetch("/api/v1/test-transactions?"+params,{cache:"no-store"});
+    if(response.status===404) throw new Error("Backend đang chạy phiên bản cũ. Hãy khởi động lại backend để tải danh sách giao dịch.");
+    const data=await response.json();
+    if(!response.ok) throw new Error(typeof data.detail==="string"?data.detail:"Không tải được danh sách.");
+    if(request!==listRequest) return;
+    currentTotal=data.total;
+    $("dataset-count").textContent=data.total.toLocaleString("vi-VN")+" giao dịch";
+    $("page-status").textContent=data.total ? (offset+1).toLocaleString("vi-VN")+"–"+(offset+data.items.length).toLocaleString("vi-VN")+" / "+data.total.toLocaleString("vi-VN") : "Không tìm thấy giao dịch";
+    $("dataset-rows").replaceChildren(...data.items.map(item=>{
+      const row=document.createElement("tr");
+      row.append(td("#"+item.TransactionID),td((item.TransactionDT/86400).toLocaleString("vi-VN",{maximumFractionDigits:2})),td("$"+item.TransactionAmt.toLocaleString("en-US",{maximumFractionDigits:4})),td(item.isFraud===1?"Gian lận (1)":"Hợp lệ (0)"));
+      const action=document.createElement("td"), button=document.createElement("button");
+      button.type="button"; button.className="table-action"; button.textContent="Xem dữ liệu";
+      button.addEventListener("click",()=>{ form.elements.transaction_id.value=item.TransactionID; openRaw(String(item.TransactionID)); });
+      action.append(button); row.append(action); return row;
+    }));
+    $("previous").disabled=offset===0;
+    $("next").disabled=offset+pageSize>=currentTotal;
+  } catch(error) {
+    if(request!==listRequest) return;
+    $("dataset-count").textContent="Không tải được";
+    $("dataset-error").textContent=error.message || "Kiểm tra kết nối máy chủ.";
+    $("dataset-rows").replaceChildren();
+    $("page-status").textContent="";
+  }
+}
+function renderRaw() {
+  const query=$("raw-filter").value.trim().toLocaleLowerCase("vi-VN");
+  const filtered=rawFields.filter(item=>(item.name+" "+(item.value ?? "")+" "+item.source).toLocaleLowerCase("vi-VN").includes(query));
+  $("raw-rows").replaceChildren(...filtered.map(item=>{
+    const row=document.createElement("tr"); row.append(td(item.name),td(item.value == null ? "Thiếu dữ liệu" : String(item.value)),td(item.source)); return row;
+  }));
+  $("raw-count").textContent="Hiển thị "+filtered.length.toLocaleString("vi-VN")+" / "+rawFields.length.toLocaleString("vi-VN")+" trường gốc.";
+}
+async function openRaw(id) {
+  if(!/^[0-9]+$/.test(id) || BigInt(id)===0n) { $("error").textContent="Nhập mã giao dịch là số nguyên dương."; return; }
+  const request=++rawRequest;
+  $("error").textContent=""; $("raw-panel").hidden=true; $("result").hidden=true;
+  $("view-raw").disabled=true;
+  try {
+    const response=await fetch("/api/v1/test-transactions/"+encodeURIComponent(id)+"/raw",{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok) throw new Error(typeof data.detail==="string"?data.detail:"Không tải được dữ liệu.");
+    if(request!==rawRequest) return;
+    rawFields=data.fields; rawId=String(data.transaction_id); $("raw-filter").value="";
+    $("raw-title").textContent="Dữ liệu gốc · #"+data.transaction_id;
+    $("raw-summary").textContent=data.has_identity?"Gồm bảng giao dịch và bản ghi định danh được nối theo TransactionID.":"Bản ghi này không có dữ liệu định danh tương ứng.";
+    renderRaw(); $("raw-panel").hidden=false;
+    history.replaceState(null,"","?id="+encodeURIComponent(data.transaction_id));
+    $("raw-panel").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch(error) { if(request===rawRequest) $("error").textContent=error.message || "Không kết nối được máy chủ."; }
+  finally { if(request===rawRequest) $("view-raw").disabled=false; }
+}
+filter.addEventListener("submit",event=>{event.preventDefault(); appliedQuery=filter.elements.query.value.trim(); appliedLabel=filter.elements.label.value; offset=0; loadPage();});
+$("previous").addEventListener("click",()=>{offset=Math.max(0,offset-pageSize);loadPage();});
+$("next").addEventListener("click",()=>{if(offset+pageSize<currentTotal){offset+=pageSize;loadPage();}});
+$("raw-filter").addEventListener("input",renderRaw);
+$("view-raw").addEventListener("click",()=>openRaw(form.elements.transaction_id.value.trim()));
+$("run-selected").addEventListener("click",()=>{if(rawId){form.elements.transaction_id.value=rawId; form.requestSubmit();}});
+loadPage();
+const initialId=new URLSearchParams(location.search).get("id");
+if(initialId && /^[0-9]+$/.test(initialId)) {form.elements.transaction_id.value=initialId;openRaw(initialId);}
+
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const id=form.elements.transaction_id.value.trim();
+  if(!/^[0-9]+$/.test(id) || BigInt(id) === 0n) { $("error").textContent="Nhập mã giao dịch là số nguyên dương."; return; }
+  $("run").disabled=true; $("run").textContent="Đang chạy…"; $("error").textContent=""; $("result").hidden=true;
+  try {
+    const response=await fetch("/api/v1/test-transactions/"+encodeURIComponent(id),{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok) throw new Error(typeof data.detail==="string"?data.detail:"Không thể xử lý giao dịch.");
+    const labels={APPROVE:"Duyệt tự động",STEP_UP_2FA:"Yêu cầu OTP",BLOCK:"Chặn giao dịch"};
+    const t=data.decision_thresholds;
+    $("decision").textContent=labels[data.decision];
+    $("score").textContent=percent(data.fraud_probability);
+    const comparison={APPROVE:"thấp hơn ngưỡng duyệt "+percent(t.t_approve),STEP_UP_2FA:"nằm giữa "+percent(t.t_approve)+" và dưới "+percent(t.t_block),BLOCK:"bằng hoặc vượt ngưỡng chặn "+percent(t.t_block)}[data.decision];
+    $("reason").textContent="Điểm mô hình "+comparison+".";
+    $("thresholds").textContent="Duyệt < "+percent(t.t_approve)+" · OTP từ "+percent(t.t_approve)+" đến dưới "+percent(t.t_block)+" · Chặn ≥ "+percent(t.t_block);
+    $("conformal").textContent="Tập nhãn Conformal: "+(data.conformal_set.length?data.conformal_set.join(", "):"∅")+". Tập nhãn được tính riêng với ngưỡng ra quyết định.";
+    $("label").textContent=data.label===1?"Nhãn dữ liệu: gian lận (1)":"Nhãn dữ liệu: hợp lệ (0)";
+    $("original").textContent="TransactionID #"+data.transaction_id+" · Số tiền $"+Number(data.amount_usd).toLocaleString("en-US",{maximumFractionDigits:4})+" · Ngày tương đối "+data.day.toLocaleString("vi-VN",{maximumFractionDigits:2})+" · "+(data.has_identity?"Có bản ghi định danh":"Không có bản ghi định danh");
+    $("interpretation").textContent=data.decision==="STEP_UP_2FA"?"Giao dịch này được chuyển sang xác thực. Chưa thể tính là chặn thành công chỉ từ kết quả OTP.":
+      data.decision==="APPROVE"?(data.label===1?"Mô hình duyệt một giao dịch có nhãn gian lận.":"Mô hình duyệt một giao dịch có nhãn hợp lệ."):
+      (data.label===1?"Mô hình chặn một giao dịch có nhãn gian lận.":"Mô hình chặn một giao dịch có nhãn hợp lệ.");
+    renderModelAnalysis($("model-analysis"),data.model_analysis,data.fraud_probability);
+    $("result").hidden=false;
+    $("result").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch(error) { $("error").textContent=error.message || "Không kết nối được máy chủ."; }
+  finally { $("run").disabled=false; $("run").textContent="Chạy mô hình"; }
+});
+</script></body></html>

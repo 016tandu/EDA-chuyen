@@ -54,6 +54,12 @@ class PaymentTriageService:
         self.conformal_engine = conformal_engine
         self.feature_cols = feature_cols
         self.categorical_features = set(categorical_features or [])
+        categorical_columns = [col for col in feature_cols if col in self.categorical_features]
+        categories = getattr(model, "pandas_categorical", None)
+        self.category_values = (
+            {name: set(values) for name, values in zip(categorical_columns, categories)}
+            if categories is not None and len(categories) == len(categorical_columns) else {}
+        )
         self.rule_engine = rule_engine or RuleEngine()
         self.cache = cache or IdempotencyCache(ttl_seconds=300)
         self.cost_matrix = cost_matrix or CostMatrix()
@@ -103,6 +109,8 @@ class PaymentTriageService:
             data_dict["P_emaildomain"] = pd.Categorical([req.p_emaildomain])
         if req.device_info and "DeviceInfo" in self.categorical_features:
             data_dict["DeviceInfo"] = pd.Categorical([req.device_info])
+        if req.device_type and "DeviceType" in self.categorical_features:
+            data_dict["DeviceType"] = pd.Categorical([req.device_type])
 
         # 3. Gộp các đặc trưng bổ sung (nếu có)
         if req.extra_features:
@@ -123,14 +131,17 @@ class PaymentTriageService:
 
         return pd.DataFrame(data_dict)
 
-    def process_transaction(self, req: CheckoutRequest, feature_row: Optional[pd.DataFrame] = None) -> TriageResponse:
+    def process_transaction(
+        self, req: CheckoutRequest, feature_row: Optional[pd.DataFrame] = None,
+        rule_card_id: Optional[str] = None,
+    ) -> TriageResponse:
         t_start = time.perf_counter()
         card_id = self._build_card_id(req)
 
         # -------------------------------------------------------------
         # LAYER 2: BLOCKING RULE ENGINE (Fast-Fail trong < 3ms)
         # -------------------------------------------------------------
-        passed, rule_code, err_msg = self.rule_engine.evaluate(card_id, req.client_ip)
+        passed, rule_code, err_msg = self.rule_engine.evaluate(rule_card_id or card_id, req.client_ip)
         if not passed:
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0
             raise BlockingRuleError(
@@ -142,7 +153,10 @@ class PaymentTriageService:
         # -------------------------------------------------------------
         # LAYER 3: IDEMPOTENCY CACHE (SHA-256 Fast Replay trong < 2ms)
         # -------------------------------------------------------------
-        hash_key = self.cache.compute_hash(req.model_dump(mode="json"))
+        cache_payload = req.model_dump(mode="json")
+        if rule_card_id is not None:
+            cache_payload["rule_card_id"] = rule_card_id
+        hash_key = self.cache.compute_hash(cache_payload)
         cached_res = self.cache.get(hash_key)
         if cached_res:
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0

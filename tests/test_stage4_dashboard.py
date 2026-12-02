@@ -4,6 +4,10 @@ Kiểm thử tự động các thành phần giao diện, telemetry stats và lu
 """
 
 import pytest
+import subprocess
+import shutil
+import math
+from pathlib import Path
 from fastapi.testclient import TestClient
 from src.entrypoint.api.app import app
 
@@ -30,6 +34,148 @@ def test_dashboard_html_serving(client: TestClient):
         assert 'id="otp-dialog"' in html
         assert 'id="bars"' in html
         assert 'id="layer-bars"' in html
+        assert 'name="features"' not in html
+        assert 'name="card_number"' in html
+        assert 'name="address"' in html
+        assert 'name="transaction_id"' not in html
+        assert "transaction.js?v=7" in html
+        assert 'id="transaction-explanation"' in html
+        assert res.headers["cache-control"] == "no-store"
+
+
+def test_dashboard_payload_works_without_features_textarea():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is required to check dashboard JavaScript")
+    script = Path("src/entrypoint/static/transaction.js").read_text(encoding="utf-8")
+    script += """
+const number = value => ({valueAsNumber: value});
+const string = value => ({value});
+const fields = {
+  transaction_amt:number(50), card_number:string("4242 4242 4242 4242"),
+  email:string("demo@example.com"), address:string("123 Đường Mẫu"),
+  card_network:string("visa"), card_type:string("credit"),
+  client_ip:string(""), device_info:string("")
+};
+const payload = transactionPayload({elements:fields});
+if (payload.transaction_amt !== 50 || payload.card_number !== "4242424242424242" ||
+    payload.client_ip !== null || "transaction_id" in payload) process.exit(1);
+"""
+    subprocess.run([node, "-"], input=script, text=True, encoding="utf-8", check=True)
+
+
+def test_dashboard_simulation_automatic_id_replay_and_card_velocity(client: TestClient):
+    client.post("/api/v1/cache/clear")
+    payload = {
+        "transaction_amt": 50, "card_number": "4242424242424242",
+        "email": "demo@gmail.com", "address": "123 Đường Mẫu",
+        "card_network": "visa", "card_type": "credit", "client_ip": "192.0.2.10",
+    }
+    first = client.post("/api/v1/simulation/triage", json=payload)
+    assert first.status_code == 200, first.text
+    first_data = first.json()
+    assert first_data["transaction_id"] > 0
+    assert first_data["explanation_inputs"]["amount_usd"] == 50
+    record = client.get(f"/api/v1/demo/transactions/{first_data['transaction_id']}").json()
+    assert record["origin"] == "dashboard_simulation"
+    assert record["explanation_inputs"] == first_data["explanation_inputs"]
+    assert "4242424242424242" not in str(record)
+    assert "123 Đường Mẫu" not in str(record)
+    replay = client.post("/api/v1/simulation/triage", json={
+        **payload, "transaction_id": first_data["transaction_id"],
+    })
+    assert replay.status_code == 200
+    assert replay.json()["cache_hit"] is True
+    assert replay.json()["fraud_probability"] == first_data["fraud_probability"]
+    second = client.post("/api/v1/simulation/triage", json=payload)
+    assert second.status_code == 200
+    assert second.json()["transaction_id"] != first_data["transaction_id"]
+    assert second.json()["fraud_probability"] == first_data["fraud_probability"]
+    for _ in range(2):
+        assert client.post("/api/v1/simulation/triage", json=payload).status_code == 200
+    blocked = client.post("/api/v1/simulation/triage", json=payload)
+    assert blocked.status_code == 403
+    assert blocked.json()["error_code"] == "RULE_VELOCITY_EXCEEDED"
+    assert blocked.json()["transaction_id"] > 0
+    blocked_detail = client.get(f"/api/v1/demo/transactions/{blocked.json()['transaction_id']}").json()
+    assert blocked_detail["status"] == "RULE_BLOCK"
+    assert blocked_detail["result"]["layer"] == "LAYER_2_RULE"
+    other_card = client.post("/api/v1/simulation/triage", json={
+        **payload, "card_number": "5555555555554444",
+    })
+    assert other_card.status_code == 200
+    blacklisted = client.post("/api/v1/simulation/triage", json={
+        **payload, "card_number": "5555555555554444", "client_ip": "192.168.1.99",
+    })
+    assert blacklisted.status_code == 403
+    assert blacklisted.json()["error_code"] == "RULE_IP_BLACKLISTED"
+    invalid = client.post("/api/v1/simulation/triage", json={**payload, "client_ip": "not-an-ip"})
+    assert invalid.status_code == 422
+
+
+def test_simulation_distinguishes_device_type_and_unknown_device_info(client: TestClient):
+    from src.entrypoint.api.app import _init_triage_service
+    from src.entrypoint.api.schemas import CheckoutRequest
+
+    service = _init_triage_service()
+    request = CheckoutRequest(
+        transaction_id=1, transaction_amt=50, card1=12072, product_cd="W",
+        device_type="mobile", device_info="Windows",
+    )
+    row = service._prepare_feature_row(request, service._build_card_id(request))
+    assert row["DeviceType"].iloc[0] == "mobile"
+    assert row["DeviceInfo"].iloc[0] == "Windows"
+    assert "Windows" in service.category_values["DeviceInfo"]
+    assert "window" not in service.category_values["DeviceInfo"]
+
+    client.post("/api/v1/cache/clear")
+    base = {
+        "transaction_amt": 50, "card_number": "4242424242424242",
+        "email": "demo@gmail.com", "address": "123 Example",
+        "card_network": "visa", "card_type": "credit", "device_type": "desktop",
+    }
+    recognized = client.post("/api/v1/simulation/triage", json={**base, "device_info": "Windows"})
+    assert recognized.status_code == 200
+    assert recognized.json()["device_info_status"] == "recognized"
+    unknown = client.post("/api/v1/simulation/triage", json={**base, "device_info": "window"})
+    assert unknown.json()["device_info_status"] == "unseen"
+    missing = client.post("/api/v1/simulation/triage", json=base)
+    assert missing.json()["device_info_status"] == "not_provided"
+    assert unknown.json()["fraud_probability"] == pytest.approx(missing.json()["fraud_probability"])
+    assert unknown.json()["explanation_inputs"]["categories"]["DeviceInfo"]["status"] == "unseen"
+    detail = unknown.json()["model_analysis"]
+    assert len(detail["feature_effects"]) == 440
+    assert sum(item["effect"] for item in detail["feature_effects"]) == pytest.approx(detail["total_effect_log_odds"])
+    reconstructed = 1 / (1 + math.exp(-detail["final_log_odds"]))
+    assert reconstructed == pytest.approx(unknown.json()["fraud_probability"], abs=1e-10)
+    device_effect = next(item for item in detail["feature_effects"] if item["feature"] == "DeviceInfo")
+    assert device_effect["value"] == "window"
+    assert device_effect["status"] == "unseen"
+    stored = client.get(f"/api/v1/demo/transactions/{unknown.json()['transaction_id']}").json()
+    assert stored["model_analysis"] == detail
+
+
+def test_dashboard_simulation_otp_status_survives_cache_replay(client: TestClient):
+    client.post("/api/v1/cache/clear")
+    payload = {
+        "transaction_amt": 50, "card_number": "4242424242424242",
+        "email": "demo@gmail.com", "address": "123 Example",
+        "card_network": "visa", "card_type": "credit", "device_type": "mobile",
+        "device_info": "window",
+    }
+    result = client.post("/api/v1/simulation/triage", json=payload).json()
+    assert result["decision"] == "STEP_UP_2FA"
+    transaction_id = result["transaction_id"]
+    verify = client.post(f"/api/v1/demo/transactions/{transaction_id}/verify", json={
+        "transaction_id": transaction_id, "otp_code": "123456",
+    })
+    assert verify.json()["verified"]
+    replay = client.post("/api/v1/simulation/triage", json={
+        **payload, "transaction_id": transaction_id,
+    })
+    assert replay.json()["cache_hit"]
+    assert replay.json()["payment_status"] == "AUTHORIZED"
+    assert client.get(f"/api/v1/demo/transactions/{transaction_id}").json()["status"] == "AUTHORIZED"
 
 
 def test_customer_checkout_is_linked_from_dashboard(client: TestClient):

@@ -13,6 +13,7 @@ import os
 import sys
 import time
 import json
+import hashlib
 from pathlib import Path
 from secrets import randbits, token_urlsafe
 from threading import Lock
@@ -21,7 +22,7 @@ import pandas as pd
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
@@ -31,17 +32,24 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.adapter.model_repository import ModelRepository
+from src.adapter.stateful_store import StatefulStore
 from src.usecase.conformal_engine import ConformalEngine
 from src.domain.conformal import ConformalCalibrationConfig, CalibrationArtifacts
 from src.domain.cost_matrix import CostMatrix
 from src.usecase.triage_service import PaymentTriageService, BlockingRuleError, InvalidModelFeature
+from src.usecase.test_transaction import (
+    TransactionNotInTestSet, list_test_transactions, load_test_transaction, raw_test_transaction,
+)
 from src.entrypoint.api.schemas import (
     CheckoutRequest,
     DemoOrderRequest,
     DemoOrderResponse,
     DemoPaymentRequest,
     SimulatedPaymentRequest,
+    DashboardSimulationRequest,
+    StatefulPaymentRequest,
     TriageResponse,
+    SimulationTriageResponse,
     FastFailErrorResponse,
     HealthResponse,
     TelemetryStatsResponse,
@@ -106,7 +114,6 @@ def _init_triage_service() -> PaymentTriageService:
         optimal_cost_thresholds=art_data["optimal_cost_thresholds"],
         metadata=art_data.get("metadata", {})
     )
-
     return PaymentTriageService(
         model=model,
         conformal_engine=conformal_engine,
@@ -115,6 +122,33 @@ def _init_triage_service() -> PaymentTriageService:
         cost_matrix=CostMatrix()
     )
 
+
+def _model_analysis(service: PaymentTriageService, row: pd.DataFrame):
+    shap_values = service.model.predict(row, pred_contrib=True)[0]
+    feature_effects = []
+    for name, effect in zip(service.feature_cols, shap_values[:-1]):
+        raw_value = row[name].iloc[0]
+        value = None if pd.isna(raw_value) else str(raw_value)
+        effective_status = "missing" if value is None else "provided"
+        if name in service.categorical_features and value is not None:
+            categories = service.category_values.get(name)
+            if categories is None:
+                effective_status = "unverified"
+            elif value not in categories:
+                effective_status = "unseen"
+        feature_effects.append({
+            "feature": name, "value": value, "status": effective_status, "effect": float(effect),
+        })
+    feature_effects.sort(key=lambda item: abs(item["effect"]), reverse=True)
+    bias = float(shap_values[-1])
+    total_effect = float(np.sum(shap_values[:-1]))
+    return {
+        "baseline_log_odds": bias,
+        "baseline_probability": float(1 / (1 + np.exp(-bias))),
+        "total_effect_log_odds": total_effect,
+        "final_log_odds": bias + total_effect,
+        "feature_effects": feature_effects,
+    }
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -125,6 +159,8 @@ async def lifespan(app: FastAPI):
     app.state.demo_orders = {}
     app.state.simulated_payments = {}
     app.state.demo_order_lock = Lock()
+    app.state.stateful_store = None
+    app.state.stateful_init_lock = Lock()
     yield
 
 
@@ -212,10 +248,11 @@ async def blocking_rule_exception_handler(request: Request, exc: BlockingRuleErr
 @app.get("/dashboard", response_class=HTMLResponse)
 def get_dashboard():
     """Phục vụ giao diện điều khiển Dual-View Dashboard hoàn chỉnh."""
-    global dashboard_html_content
-    if not dashboard_html_content:
-        dashboard_html_content = _load_template_html("dashboard.html")
-    return HTMLResponse(content=dashboard_html_content, status_code=200)
+    return HTMLResponse(
+        content=_load_template_html("dashboard.html"),
+        status_code=200,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 # --------------------------------------------------------------------------
@@ -229,6 +266,107 @@ def get_checkout():
 @app.get("/evidence", response_class=HTMLResponse)
 def get_evidence():
     return HTMLResponse(content=_load_template_html("evidence.html"))
+
+
+@app.get("/test-transactions", response_class=HTMLResponse)
+def get_test_transactions_page():
+    return HTMLResponse(
+        content=_load_template_html("test-transactions.html"),
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/api/v1/test-transactions")
+def browse_test_transactions(
+    offset: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+    query: str = Query("", max_length=16, pattern=r"^[0-9]*$"),
+    label: Optional[int] = Query(None, ge=0, le=1),
+):
+    try:
+        return list_test_transactions(Path(PROJECT_ROOT) / "data" / "processed", offset, limit, query, label)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=503, detail="Thiếu dữ liệu giao dịch Parquet trong data/processed.") from error
+
+
+@app.get("/api/v1/test-transactions/{transaction_id}/raw")
+def get_raw_test_transaction(transaction_id: int):
+    if transaction_id <= 0:
+        raise HTTPException(status_code=422, detail="Mã giao dịch phải là số nguyên dương.")
+    try:
+        return raw_test_transaction(Path(PROJECT_ROOT) / "data" / "processed", transaction_id)
+    except TransactionNotInTestSet as error:
+        raise HTTPException(status_code=404, detail="Không tìm thấy mã này trong tập kiểm thử.") from error
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=503, detail="Thiếu dữ liệu Parquet trong data/processed.") from error
+
+
+@app.get("/api/v1/test-transactions/{transaction_id}")
+def inspect_test_transaction(transaction_id: int):
+    global triage_service
+    if transaction_id <= 0:
+        raise HTTPException(status_code=422, detail="Mã giao dịch phải là số nguyên dương.")
+    if not triage_service:
+        triage_service = _init_triage_service()
+    try:
+        row, info = load_test_transaction(
+            Path(PROJECT_ROOT) / "data" / "processed", transaction_id,
+            triage_service.feature_cols, triage_service.categorical_features,
+        )
+    except TransactionNotInTestSet as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Không tìm thấy mã này trong tập kiểm thử từ ngày 150 trở đi.",
+        ) from error
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Thiếu dữ liệu Parquet trong data/processed; cần dữ liệu giao dịch và định danh.",
+        ) from error
+    score = float(triage_service.model.predict(row)[0])
+    triage = triage_service.conformal_engine.predict_triage(score, transaction_id=transaction_id)
+    policy = triage_service.conformal_engine.artifacts.optimal_cost_thresholds
+    return {
+        **info,
+        "fraud_probability": score,
+        "decision": triage.decision.value,
+        "conformal_set": triage.formatted_labels,
+        "decision_thresholds": {key: policy[key] for key in ("t_approve", "t_block")},
+        "model_analysis": _model_analysis(triage_service, row),
+        "replay_method": "existing_evaluation_pipeline",
+    }
+
+
+@app.get("/stateful", response_class=HTMLResponse)
+def get_stateful_page():
+    return HTMLResponse(content=_load_template_html("stateful.html"))
+
+
+def _stateful_store(request: Request) -> StatefulStore:
+    with request.app.state.stateful_init_lock:
+        if request.app.state.stateful_store is None:
+            database = Path(os.environ.get("STATEFUL_POC_DB", str(Path(PROJECT_ROOT) / "data" / "stateful" / "payments.sqlite3")))
+            model_path = Path(PROJECT_ROOT) / "models" / "poc_student_labels.txt"
+            if not model_path.is_file():
+                raise HTTPException(status_code=503, detail="Chưa có mô hình Student PoC. Hãy chạy scripts/run_stateful_poc.py.")
+            request.app.state.stateful_store = StatefulStore(database, model_path)
+        return request.app.state.stateful_store
+
+
+@app.post("/api/v1/stateful/payments")
+def create_stateful_payment(payment: StatefulPaymentRequest, request: Request):
+    try:
+        return _stateful_store(request).evaluate(
+            str(payment.request_id), payment.transaction_amt, payment.card_number,
+            payment.card_network, payment.card_type, payment.email
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@app.get("/api/v1/stateful/payments")
+def list_stateful_payments(request: Request):
+    return _stateful_store(request).recent()
 
 
 @app.get("/api/v1/demo/evaluation")
@@ -370,6 +508,98 @@ def health_check():
         cache_entries=len(triage_service.cache._cache) if triage_service else 0,
         uptime_seconds=round(time.time() - start_time, 2)
     )
+
+
+@app.post("/api/v1/simulation/triage", response_model=SimulationTriageResponse)
+def simulate_dashboard_transaction(payment: DashboardSimulationRequest, request: Request):
+    global triage_service
+    if not triage_service:
+        triage_service = _init_triage_service()
+    payload = {
+        "transaction_id": payment.transaction_id or (randbits(52) or 1),
+        "transaction_amt": payment.transaction_amt,
+        "card1": 12072,
+        "product_cd": "W",
+        "card4": payment.card_network,
+        "card6": payment.card_type,
+        "p_emaildomain": payment.email.rsplit("@", 1)[1].lower(),
+        "client_ip": payment.client_ip,
+        "device_info": payment.device_info,
+        "device_type": payment.device_type,
+        "explain": True,
+    }
+    request.state.triage_payload = payload
+    rule_card_id = hashlib.sha256(payment.card_number.encode("ascii")).hexdigest()
+    category_status = {}
+    for feature, value in (
+        ("card4", payment.card_network),
+        ("card6", payment.card_type),
+        ("P_emaildomain", payload["p_emaildomain"]),
+        ("DeviceType", payment.device_type),
+        ("DeviceInfo", payment.device_info),
+    ):
+        categories = triage_service.category_values.get(feature)
+        if not value:
+            state = "not_provided"
+        elif categories is None:
+            state = "unavailable"
+        elif value in categories:
+            state = "recognized"
+        else:
+            state = "unseen"
+        category_status[feature] = {"value": value, "status": state}
+    explanation_inputs = {
+        "amount_usd": payment.transaction_amt,
+        "client_ip": payment.client_ip,
+        "categories": category_status,
+    }
+    record = {
+        "transaction_id": payload["transaction_id"],
+        "created_at": time.strftime("%H:%M:%S"),
+        "input": {"transaction_amt": payment.transaction_amt,
+                  "p_emaildomain": payload["p_emaildomain"], "card4": payment.card_network},
+        "feature_values": {},
+        "source_transaction_id": None,
+        "explanation_inputs": explanation_inputs,
+        "origin": "dashboard_simulation",
+    }
+    try:
+        req = CheckoutRequest(**payload)
+        result = triage_service.process_transaction(req, rule_card_id=rule_card_id)
+        row = triage_service._prepare_feature_row(req, triage_service._build_card_id(req))
+        model_analysis = _model_analysis(triage_service, row)
+        record.update(
+            result=result.model_dump(),
+            feature_values={name: None if pd.isna(value) else str(value) for name, value in row.iloc[0].items()},
+            model_analysis=model_analysis,
+            status="PENDING_OTP" if result.decision == "STEP_UP_2FA" else result.decision,
+        )
+        with request.app.state.demo_order_lock:
+            # A cache replay must not revert an already completed OTP.
+            previous = request.app.state.simulated_payments.get(req.transaction_id)
+            if previous and previous["status"] == "AUTHORIZED" and result.cache_hit:
+                record["status"] = "AUTHORIZED"
+            request.app.state.simulated_payments[req.transaction_id] = record
+        return SimulationTriageResponse(
+            **result.model_dump(), device_info_status=category_status["DeviceInfo"]["status"],
+            explanation_inputs=explanation_inputs, payment_status=record["status"], model_analysis=model_analysis,
+        )
+    except BlockingRuleError as error:
+        if error.error_code == "RULE_VELOCITY_EXCEEDED":
+            error = BlockingRuleError(
+                error.error_code,
+                "Thẻ giả lập đã gửi quá nhiều yêu cầu trong thời gian ngắn.",
+                error.latency_ms,
+            )
+        record.update(result={"layer": "LAYER_2_RULE", "message": error.message,
+                              "error_code": error.error_code}, status="RULE_BLOCK")
+        with request.app.state.demo_order_lock:
+            if payload["transaction_id"] in request.app.state.simulated_payments:
+                new_id = randbits(52) or 1
+                payload["transaction_id"] = new_id
+                record["transaction_id"] = new_id
+            request.app.state.simulated_payments[payload["transaction_id"]] = record
+        raise error
 
 
 @app.post("/api/v1/checkout/triage", response_model=TriageResponse)

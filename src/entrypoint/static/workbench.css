@@ -47,6 +47,11 @@
 .workbench .pin { background: var(--ink); }
 .workbench .form-grid { gap: 12px; }
 .workbench .sample-hint { margin-bottom: 12px; }
+.workbench .explanation-panel { border-top: 1px solid var(--line); padding-top: 14px; }
+.workbench .explanation-panel h3 { margin-bottom: 8px; }
+.workbench .explanation-panel h4 { margin: 14px 0 4px; font-size: .9rem; }
+.workbench .explanation-panel p { margin: 8px 0; color: var(--muted); font-size: .86rem; }
+.workbench .explanation-panel a { color: var(--violet); font-weight: 650; font-size: .86rem; text-decoration: underline; }
 .workbench .button.primary:hover, .customer-checkout .primary:hover { background: #00564f; }
 .workbench #new-transaction { display: inline-flex; align-items: center; }
 .workbench .button:hover:not(.primary), .customer-checkout .button:hover:not(.primary) {
