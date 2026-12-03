@@ -1,67 +1,16 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Giải thích giao dịch</title><link rel="stylesheet" href="/assets/payment/demo.css"><script src="/assets/payment/transaction.js?v=7"></script></head><body>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lịch sử giao dịch</title><link rel="stylesheet" href="/assets/payment/demo.css"><script src="/assets/payment/transaction.js?v=7"></script></head><body>
 <header><a class="brand" href="/dashboard">◈ Payment Shield</a><nav><a href="/checkout">Tạo giao dịch</a> <a href="/dashboard">Dashboard →</a></nav></header>
-<main><div class="heading"><span class="eyebrow">KẾT QUẢ HỆ THỐNG</span><h1>Giải thích giao dịch</h1><p>Điểm mô hình, ngưỡng và dữ liệu được dùng cho một lần thanh toán.</p></div>
+<main><div class="heading"><span class="eyebrow">KẾT QUẢ HỆ THỐNG</span><h1>Lịch sử giao dịch</h1><p>Chọn mã giao dịch để mở hồ sơ riêng.</p></div>
 <section class="panel recent"><div class="recent-heading"><div><h2>Giao dịch gần đây</h2><p class="note">Chọn giao dịch để xem chi tiết. Danh sách thuộc phiên máy chủ hiện tại.</p></div><button class="secondary" id="refresh-list" type="button">Làm mới</button></div><div id="recent-list"><p class="note">Đang tải giao dịch…</p></div></section>
 <form id="search" class="search"><label>Mã giao dịch<input id="id" inputmode="numeric" required placeholder="Nhập mã giao dịch"></label><button class="primary">Xem kết quả</button></form><p id="error" class="error" role="alert"></p>
-<div id="content" hidden><section id="narrative-panel" class="panel details" hidden><h2>Giải thích giao dịch</h2><div id="transaction-explanation"></div><div id="model-analysis"></div></section><div class="evidence-grid"><section class="panel"><span class="eyebrow">KẾT QUẢ KIỂM TRA</span><p id="summary-input" class="note"></p><h2 id="decision"></h2><p id="explain"></p><div id="model-result"><div class="score"><span>Điểm rủi ro LightGBM</span><strong id="score"></strong></div><div class="thresholds" id="thresholds"></div><p class="note">Ngưỡng là chính sách ra quyết định theo điểm. Tập nhãn Conformal được tính và hiển thị riêng.</p><details><summary>Tập nhãn Conformal</summary><p id="conformal"></p><p class="note">Tập này mô tả các nhãn mô hình giữ lại theo hiệu chuẩn. Quyết định duyệt, OTP hoặc chặn ở trên được chọn theo ngưỡng điểm.</p></details></div><p id="payment-status"></p></section>
-<section class="panel" id="factors-panel"><span class="eyebrow">CÁC YẾU TỐ ĐÓNG GÓP</span><h2>Điều gì ảnh hưởng đến điểm?</h2><ul id="factors" class="factors"></ul><p class="note">Mỗi dòng cho biết yếu tố đẩy điểm lên hoặc xuống so với mức nền của mô hình. Giá trị “thiếu dữ liệu” cũng có thể ảnh hưởng vì mô hình đã học cách xử lý dữ liệu thiếu. Các mã V và C được ẩn danh trong bộ IEEE-CIS nên không thể gán ý nghĩa cụ thể.</p></section></div>
-<section class="panel details" id="feature-panel"><h2>Dữ liệu thực sự đưa vào mô hình</h2><p id="source-explanation"></p><p id="source-label" class="note"></p><details><summary>Xem toàn bộ giá trị mô hình nhận</summary><div class="tablewrap"><table><thead><tr><th>Đặc trưng</th><th>Giá trị</th><th>Nguồn</th></tr></thead><tbody id="features"></tbody></table></div></details></section></div>
 <section class="panel details"><span class="eyebrow">ĐÁNH GIÁ TRÊN TẬP KIỂM THỬ</span><h2>Kết quả đã lưu của dự án</h2><div class="metrics" id="metrics"></div><p class="note">Báo cáo tính trên 94.636 giao dịch có nhãn. Tỷ lệ “chặn hoặc yêu cầu OTP” tính cả giao dịch gian lận được chuyển sang OTP, với giả định OTP chặn được gian lận trong phép đánh giá. Đây là kết quả đánh giá lưu sẵn, không phải kết quả của giao dịch vừa nhập.</p><p class="note">Pipeline hiện tính một số thống kê nhóm trên toàn bộ dữ liệu trước khi chia theo thời gian. Điều này có thể làm rò rỉ thông tin tương lai và khiến số liệu đánh giá lạc quan.</p><p class="note">Nguồn: reports/metrics_baseline.json và reports/metrics_conformal.json.</p></section></main>
+<link rel="stylesheet" href="/assets/payment/portal.css">
+<script src="/assets/payment/vendor/d3-7.9.0.min.js"></script>
+<script src="/assets/payment/charts.js"></script>
 <script>
 const $ = id => document.getElementById(id), pct = value => (value * 100).toLocaleString("vi-VN",{maximumFractionDigits:4}) + "%";
 const titles = {RULE_BLOCK:"Bị chặn bởi quy tắc",APPROVE:"Duyệt giao dịch",STEP_UP_2FA:"Yêu cầu xác thực OTP",BLOCK:"Chặn giao dịch"};
-const defaults = new Set(["C1","C2","D1","card_freq","client_freq","hour_of_day","day_of_week","amt_to_mean_card1","amt_to_std_card1","log_TransactionAmt"]);
-function cell(text) { const td = document.createElement("td"); td.textContent = text; return td; }
-async function showTransaction(id) {
-  $("error").textContent = "";
-  try {
-    const response = await fetch("/api/v1/demo/transactions/" + encodeURIComponent(id));
-    if (!response.ok) throw new Error();
-    const data = await response.json(), result = data.result, t = result.decision_thresholds;
-    const ruleBlocked = data.status === "RULE_BLOCK";
-    $("narrative-panel").hidden = data.origin !== "dashboard_simulation";
-    if (data.origin === "dashboard_simulation") {
-      renderTransactionExplanation($("transaction-explanation"), result, data.explanation_inputs);
-      renderModelAnalysis($("model-analysis"), data.model_analysis, result.fraud_probability);
-      if (data.status === "AUTHORIZED") {
-        const note = document.createElement("p");
-        note.textContent = "Giao dịch này đã xác thực OTP thành công.";
-        $("transaction-explanation").append(note);
-      }
-    }
-    $("model-result").hidden = ruleBlocked;
-    $("factors-panel").hidden = ruleBlocked;
-    $("feature-panel").hidden = ruleBlocked;
-    $("summary-input").textContent = "Giao dịch #" + data.transaction_id + " · $" + data.input.transaction_amt.toFixed(2);
-    $("decision").textContent = titles[ruleBlocked ? "RULE_BLOCK" : result.decision];
-    $("explain").textContent = ruleBlocked ? result.message + " Yêu cầu dừng tại bước kiểm tra quy tắc nên chưa có điểm mô hình." : result.message;
-    $("payment-status").textContent = "Trạng thái: " + ({PENDING_OTP:"Chờ OTP",AUTHORIZED:"Đã xác thực OTP",APPROVE:"Đã duyệt",BLOCK:"Đã chặn",RULE_BLOCK:"Đã chặn bởi quy tắc"}[data.status] || data.status);
-    if (ruleBlocked) { $("content").hidden = false; return; }
-    $("id").value = data.transaction_id;
-    $("score").textContent = pct(result.fraud_probability);
-    $("thresholds").textContent = "Duyệt < " + pct(t.t_approve) + "  ·  OTP từ " + pct(t.t_approve) + " đến dưới " + pct(t.t_block) + "  ·  Chặn ≥ " + pct(t.t_block);
-    $("conformal").textContent = "Tập nhãn Conformal: " + (result.conformal_set.join(", ") || "∅");
-    $("source-explanation").textContent = data.origin === "dashboard_simulation"
-      ? "Giao dịch nhập từ bảng mô phỏng. Số tiền và các trường được ghi rõ bên dưới, còn mã thẻ và lịch sử dùng giá trị mặc định hoặc thiếu."
-      : data.source_transaction_id
-      ? "Thẻ demo được liên kết với giao dịch kiểm thử #" + data.source_transaction_id + ". Số tiền, miền email và mạng thẻ lấy từ form, các đặc trưng còn lại lấy từ bản ghi kiểm thử. Các tỷ lệ liên quan đến số tiền được tính lại."
-      : "Thẻ này chưa liên kết với bản ghi kiểm thử. Hệ thống dùng giá trị mặc định và để thiếu nhiều đặc trưng.";
-    $("source-label").textContent = data.source_transaction_id
-      ? "Nhãn gốc của bản ghi kiểm thử: " + (data.original_label ? "gian lận" : "hợp lệ") + (data.input_unchanged ? ". Các trường form trùng dữ liệu gốc." : ". Thông tin thanh toán đã chỉnh sửa, nhãn này chỉ mô tả bản ghi gốc.")
-      : "";
-    $("factors").replaceChildren(...result.feature_contributions.map(item => {
-      const li = document.createElement("li"); li.textContent = item.feature + " · " + (item.value === null ? "thiếu dữ liệu" : "giá trị " + item.value) + (item.effect > 0 ? " → đẩy điểm rủi ro lên" : " → kéo điểm rủi ro xuống"); return li;
-    }));
-    $("features").replaceChildren(...Object.entries(data.feature_values).map(([key,value]) => {
-      const category = data.explanation_inputs?.categories?.[key];
-      const shown = category?.status === "unseen" ? value + " (mô hình coi là thiếu)" : (value ?? "—");
-      const source = value === null ? "Thiếu dữ liệu" : ["TransactionAmt", "P_emaildomain", "card4", "card6", "DeviceType", "DeviceInfo"].includes(key) && data.origin === "dashboard_simulation" ? "Nhập trên form" : ["log_TransactionAmt", "amt_to_mean_card1", "amt_to_std_card1"].includes(key) ? "Tính lại từ số tiền" : data.source_transaction_id ? "Bản ghi kiểm thử" : "Giá trị mặc định";
-      const tr = document.createElement("tr"); tr.append(cell(key),cell(shown),cell(source)); return tr;
-    }));
-    $("content").hidden = false;
-  } catch { $("content").hidden = true; $("error").textContent = "Không tìm thấy giao dịch trong phiên hiện tại."; }
-}
-$("search").addEventListener("submit", event => { event.preventDefault(); showTransaction($("id").value.trim()); });
+$("search").addEventListener("submit", event => { event.preventDefault(); location.assign("/transactions/"+encodeURIComponent($("id").value.trim())); });
 async function loadRecent() {
   try {
     const response = await fetch("/api/v1/demo/transactions", {cache:"no-store"});
@@ -78,14 +27,14 @@ async function loadRecent() {
       const sub = document.createElement("span");
       sub.textContent = item.created_at + " · #" + item.transaction_id;
       button.append(label, sub);
-      button.addEventListener("click", () => { showTransaction(item.transaction_id); history.replaceState(null, "", "?id=" + item.transaction_id); });
+      button.addEventListener("click", () => location.assign("/transactions/"+item.transaction_id));
       return button;
     }));
   } catch { $("recent-list").textContent = "Không tải được danh sách. Vui lòng thử làm mới."; }
 }
 $("refresh-list").addEventListener("click", loadRecent);
 loadRecent();
-const id = new URLSearchParams(location.search).get("id"); if (id) showTransaction(id);
+
 fetch("/api/v1/demo/evaluation").then(r => r.json()).then(data => {
  const b = data.baseline, c = data.conformal;
  const entries = [["Giao dịch kiểm thử", b.total_transactions.toLocaleString("vi-VN")],["ROC-AUC LightGBM", b.roc_auc],["Gian lận được chặn hoặc OTP", c.fraud_breakdown.fraud_detection_rate_pct + "%"],["Gian lận được duyệt", c.fraud_breakdown.fraud_missed_escaped],["Hợp lệ bị chặn", c.legit_breakdown.legit_false_blocked],["Hợp lệ phải OTP", c.legit_breakdown.legit_stepped_2fa.toLocaleString("vi-VN")]];

@@ -5,6 +5,8 @@ Kiểm tra chặt chẽ định dạng, kiểu dữ liệu, ràng buộc biên t
 
 from typing import Annotated, Optional, Dict, Any, List, Literal
 from uuid import UUID
+import re
+from email_validator import EmailNotValidError, validate_email
 from ipaddress import ip_address
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -72,7 +74,44 @@ class SimulatedPaymentRequest(BaseModel):
     cvv: str = Field(pattern=r"^\d{3,4}$")
 
 
-class DashboardSimulationRequest(BaseModel):
+class BankReference(BaseModel):
+    iban: Optional[str] = Field(None, max_length=48)
+    bic: Optional[str] = Field(None, max_length=11)
+
+    @field_validator("iban", "bic")
+    @classmethod
+    def validate_bank_code(cls, value, info):
+        from stdnum import bic, iban
+        if value is None:
+            return None
+        validator = iban if info.field_name == "iban" else bic
+        if not validator.is_valid(value):
+            raise ValueError(f"{info.field_name.upper()} không hợp lệ.")
+        return validator.compact(value)
+
+
+class SandboxRequest(BankReference):
+    model_config = ConfigDict(extra="forbid")
+    source_id: int = Field(gt=0, strict=True)
+    transaction_amt: Optional[float] = Field(None, gt=0, le=1_000_000, allow_inf_nan=False)
+    transaction_id: Optional[int] = Field(None, gt=0, le=4503599627370495)
+    client_ip: Optional[str] = Field(None, max_length=45)
+
+    @field_validator("source_id")
+    @classmethod
+    def check_source(cls, value):
+        from src.adapter.sandbox_catalog import sandbox_catalog
+        if value not in sandbox_catalog():
+            raise ValueError("Bản ghi không thuộc danh sách sandbox.")
+        return value
+
+    @field_validator("client_ip")
+    @classmethod
+    def validate_ip(cls, value):
+        return str(ip_address(value)) if value else None
+
+
+class DashboardSimulationRequest(BankReference):
     model_config = ConfigDict(extra="forbid")
     transaction_id: Optional[int] = Field(None, gt=0, le=4503599627370495)
     transaction_amt: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
@@ -81,6 +120,8 @@ class DashboardSimulationRequest(BaseModel):
     card_type: Literal["credit", "debit"]
     email: str = Field(min_length=3, max_length=100, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
     address: str = Field(min_length=1, max_length=250)
+    billing_country: Optional[Literal["VN", "US"]] = None
+    postal_code: Optional[str] = Field(None, max_length=10, validate_default=True)
     client_ip: Optional[str] = Field(None, max_length=45)
     device_info: Optional[str] = Field(None, max_length=100)
     device_type: Optional[Literal["desktop", "mobile"]] = None
@@ -89,9 +130,28 @@ class DashboardSimulationRequest(BaseModel):
     @classmethod
     def validate_address(cls, value: str) -> str:
         value = value.strip()
-        if not value:
-            raise ValueError("Địa chỉ không được để trống.")
+        if len(value) < 3 or not any(char.isalnum() for char in value) or not value.isprintable():
+            raise ValueError("Địa chỉ cần ít nhất 3 ký tự in được, gồm chữ hoặc số.")
         return value
+
+    @field_validator("postal_code")
+    @classmethod
+    def validate_postcode(cls, value, info):
+        country = info.data.get("billing_country")
+        patterns = {"VN": r"[0-9]{5}", "US": r"[0-9]{5}(-[0-9]{4})?"}
+        if country and not re.fullmatch(patterns[country], value or ""):
+            raise ValueError("Mã bưu chính chưa đúng định dạng của quốc gia đã chọn.")
+        if value and not country:
+            raise ValueError("Chọn quốc gia để kiểm tra mã bưu chính.")
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def validate_contact(cls, value):
+        try:
+            return validate_email(value, check_deliverability=False, test_environment=True).normalized
+        except EmailNotValidError as exc:
+            raise ValueError("Địa chỉ email chưa đúng cú pháp.") from exc
 
     @field_validator("client_ip")
     @classmethod

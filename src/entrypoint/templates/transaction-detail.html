@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chi tiết giao dịch · Payment Shield</title>
+<link rel="stylesheet" href="/assets/payment/demo.css"><link rel="stylesheet" href="/assets/payment/portal.css">
+<script defer src="/assets/payment/vendor/d3-7.9.0.min.js"></script>
+<script defer src="/assets/payment/charts.js"></script><script defer src="/assets/payment/transaction.js"></script>
+<script defer src="/assets/payment/graph-panel.js"></script>
+<script defer src="/assets/payment/detail.js"></script></head><body>
+<header><a class="brand" href="/dashboard">Payment Shield</a><nav><a href="/dashboard">Bàn vận hành</a> <a href="/evidence">Lịch sử</a></nav></header>
+<main><h1 id="title">Chi tiết giao dịch</h1><p id="loading" role="status">Đang tải hồ sơ…</p>
+<article id="record" hidden><section id="decision-graph" class="panel graph-section" data-tree-panel aria-labelledby="tree-title">
+<h2 id="tree-title">Đồ thị cây quyết định</h2><p id="outcome"></p><p id="source"></p>
+<button type="button" class="primary" data-show-graph aria-controls="detail-tree" disabled>Hiển thị đồ thị</button>
+<p data-graph-status role="status"></p><div id="detail-tree" class="decision-charts" data-graph-canvas></div></section>
+<section class="panel"><h2>Chi tiết phân luồng</h2><p id="metadata"></p><p id="route"></p>
+<p id="policy"></p><div id="story"></div></section>
+<section id="analysis" class="panel details"></section>
+<details id="inputs" class="panel"><summary>Đầu vào mô hình và nguồn từng trường</summary>
+<div class="tablewrap"><table><thead><tr><th>Trường</th><th>Giá trị</th><th>Nguồn</th><th>Trạng thái</th></tr></thead><tbody id="values"></tbody></table></div></details>
+</article></main></body></html>

@@ -133,7 +133,7 @@ class PaymentTriageService:
 
     def process_transaction(
         self, req: CheckoutRequest, feature_row: Optional[pd.DataFrame] = None,
-        rule_card_id: Optional[str] = None,
+        rule_card_id: Optional[str] = None, on_stage=None,
     ) -> TriageResponse:
         t_start = time.perf_counter()
         card_id = self._build_card_id(req)
@@ -141,6 +141,8 @@ class PaymentTriageService:
         # -------------------------------------------------------------
         # LAYER 2: BLOCKING RULE ENGINE (Fast-Fail trong < 3ms)
         # -------------------------------------------------------------
+        if on_stage:
+            on_stage("rules")
         passed, rule_code, err_msg = self.rule_engine.evaluate(rule_card_id or card_id, req.client_ip)
         if not passed:
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0
@@ -153,6 +155,8 @@ class PaymentTriageService:
         # -------------------------------------------------------------
         # LAYER 3: IDEMPOTENCY CACHE (SHA-256 Fast Replay trong < 2ms)
         # -------------------------------------------------------------
+        if on_stage:
+            on_stage("cache")
         cache_payload = req.model_dump(mode="json")
         if rule_card_id is not None:
             cache_payload["rule_card_id"] = rule_card_id
@@ -190,6 +194,8 @@ class PaymentTriageService:
         # -------------------------------------------------------------
         # LAYER 4: CONFORMAL AI INFERENCE (Độ trễ p99 < 30ms)
         # -------------------------------------------------------------
+        if on_stage:
+            on_stage("model")
         X_row = feature_row if feature_row is not None else self._prepare_feature_row(req, card_id)
         fraud_prob = float(self.model.predict(X_row)[0])
 

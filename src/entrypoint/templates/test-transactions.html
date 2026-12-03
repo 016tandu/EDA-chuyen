@@ -29,6 +29,9 @@
 <section class="panel"><span class="eyebrow">DỮ LIỆU GỐC</span><h2 id="label"></h2><p id="original"></p><p id="interpretation" class="note"></p></section></div>
 <section class="panel details"><h2>Phân tích điểm của giao dịch</h2><div id="model-analysis"></div></section></div>
 <section class="panel details"><h2>Cách đọc kết quả</h2><p>Đây là phát lại bản ghi kiểm thử trực tiếp qua LightGBM và bộ ngưỡng hiện tại. Trang này không gửi yêu cầu thanh toán và không chạy quy tắc IP, tần suất hoặc OTP thực tế.</p><p class="note">Nhãn gốc mô tả dữ liệu được cung cấp. Trường hợp yêu cầu OTP là một quyết định cần xác thực thêm, chưa tự nó khẳng định giao dịch gian lận hay hợp lệ.</p><p class="note">Theo pipeline đánh giá hiện tại, các thống kê nhóm được tính trên toàn bộ dữ liệu trước khi chia theo thời gian. Vì có thể chứa thông tin tương lai, kết quả này chưa phản ánh đánh giá online không rò rỉ.</p></section></main>
+<link rel="stylesheet" href="/assets/payment/portal.css">
+<script src="/assets/payment/vendor/d3-7.9.0.min.js"></script>
+<script src="/assets/payment/charts.js"></script>
 <script>
 const $=id=>document.getElementById(id), form=$("lookup");
 const percent=value=>(value*100).toLocaleString("vi-VN",{maximumFractionDigits:4})+"%";
@@ -128,7 +131,7 @@ form.addEventListener("submit",async event=>{
     $("interpretation").textContent=data.decision==="STEP_UP_2FA"?"Giao dịch này được chuyển sang xác thực. Chưa thể tính là chặn thành công chỉ từ kết quả OTP.":
       data.decision==="APPROVE"?(data.label===1?"Mô hình duyệt một giao dịch có nhãn gian lận.":"Mô hình duyệt một giao dịch có nhãn hợp lệ."):
       (data.label===1?"Mô hình chặn một giao dịch có nhãn gian lận.":"Mô hình chặn một giao dịch có nhãn hợp lệ.");
-    renderModelAnalysis($("model-analysis"),data.model_analysis,data.fraud_probability);
+    renderModelAnalysis($("model-analysis"),data.model_analysis,data.fraud_probability,data);
     $("result").hidden=false;
     $("result").scrollIntoView({behavior:"smooth",block:"start"});
   } catch(error) { $("error").textContent=error.message || "Không kết nối được máy chủ."; }

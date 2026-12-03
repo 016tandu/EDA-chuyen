@@ -6,6 +6,10 @@
 
 ### Bảng Tiêu Chí Nghiệm Thu (Acceptance Criteria Matrix)
 
+Kiểm chứng sandbox và truy vết RQ4 bằng `uv run pytest tests/test_sandbox_portal.py`. Mỗi mẫu CSV phải tái lập điểm, quyết định và lá của bản ghi OOT tương ứng. Khi luật IP chặn, luồng sự kiện phải kết thúc trước bước mô hình. Dữ liệu sai cú pháp phải bị từ chối ở cả bước kiểm tra biểu mẫu và API thực thi.
+
+Phần mở rộng AC-1/3/5 dùng D3 7.9.0 cục bộ. Kiểm tra bằng `node scripts/check_batch_portal.cjs http://127.0.0.1:8000` với máy chủ đang chạy, Chrome và puppeteer-core. Kịch bản kiểm tra lô sandbox 48 mã khác nhau (16 duyệt, 16 OTP, 16 chặn bởi mô hình), kịch bản chặn bởi luật và bố cục ở hai độ rộng. Trang hồ sơ phải hiển thị SVG từ đường đi thật, vẽ lại được bằng nút **Hiển thị đồ thị** sau khi mất SVG và phục hồi khi lần tải D3 đầu tiên bị gián đoạn. Bộ pytest đối chiếu đường đi với cấu trúc LightGBM và giá trị lá với dự đoán thô của cây đầu tiên.
+
 | Mã AC | Tên tiêu chí | Điều kiện CẦN & ĐỦ để tự động kết luận PASS |
 | :--- | :--- | :--- |
 | **AC-1** | **Web UI Serving & Static Delivery** | Tuyến đường `/` và `/dashboard` của FastAPI phải phản hồi mã HTTP 200, trả về trang HTML hoàn chỉnh chứa đầy đủ các thành phần UI, không phụ thuộc vào Node.js build tools. |

@@ -145,6 +145,24 @@ def test_simulation_distinguishes_device_type_and_unknown_device_info(client: Te
     assert unknown.json()["explanation_inputs"]["categories"]["DeviceInfo"]["status"] == "unseen"
     detail = unknown.json()["model_analysis"]
     assert len(detail["feature_effects"]) == 440
+    trace = detail["tree_trace"]
+    # The displayed splits must reach the actual leaf. Its value is also the
+    # first tree's raw prediction, independently of the full ensemble score.
+    node = service.model.dump_model(num_iteration=1)["tree_info"][0]["tree_structure"]
+    for step in trace["steps"]:
+        assert step["split"] == node["split_index"]
+        assert step["feature"] == service.feature_cols[node["split_feature"]]
+        node = node[step["branch"] + "_child"]
+    assert node["leaf_index"] == trace["leaf_index"]
+    assert node["leaf_value"] == trace["leaf_value"]
+    model_input = CheckoutRequest(**{
+        "transaction_id": 2, "transaction_amt": 50, "card1": 12072, "product_cd": "W",
+        "card4": "visa", "card6": "credit", "p_emaildomain": "gmail.com",
+        "device_type": "desktop", "device_info": "window",
+    })
+    actual_row = service._prepare_feature_row(model_input, service._build_card_id(model_input))
+    assert trace["leaf_value"] == pytest.approx(service.model.predict(actual_row, num_iteration=1, raw_score=True)[0])
+    assert trace["tree_count"] == service.model.num_trees()
     assert sum(item["effect"] for item in detail["feature_effects"]) == pytest.approx(detail["total_effect_log_odds"])
     reconstructed = 1 / (1 + math.exp(-detail["final_log_odds"]))
     assert reconstructed == pytest.approx(unknown.json()["fraud_probability"], abs=1e-10)

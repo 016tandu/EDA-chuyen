@@ -1,0 +1,35 @@
+.workbench {background:#f7f8f5}
+.workbench main {max-width:1400px}
+.workbench .sidebar {background:#173330}
+.desk-heading {padding:14px 0 20px;border-bottom:1px solid #b7c7bd}
+.desk-heading h1 {font-size:clamp(2rem,4vw,3.6rem);line-height:1.1;letter-spacing:-.045em}
+.desk-heading p,.decision-charts p {margin:.6em 0;color:#4c605b}
+.views {display:flex;gap:20px;flex-wrap:wrap}
+.views a {padding:12px 0;color:#485d55;border-bottom:3px solid transparent}
+.views a[aria-current] {color:#075848;border-color:currentColor;font-weight:700}
+.workbench .card,.workbench .metric {border-radius:4px;box-shadow:none}
+.workbench .icon,.workbench .nav span {display:none}
+.batch-controls {display:flex;gap:14px;flex-wrap:wrap;align-items:end;background:white;border-block:1px solid #bccac2;padding:20px 12px}
+.batch-controls label {flex:1 1 130px}
+#batch-status {margin:16px 0;font-weight:650}
+#batch-analysis {margin:12px 0}
+.decision-charts svg,#batch-analysis svg {width:100%;max-width:540px;display:block;font:12px system-ui;fill:#213c37}
+.decision-charts {border-block:1px solid #c4d1ca;padding:12px 0;margin-block:10px}
+.decision-charts summary {padding:10px 0}
+.trace-figure {margin:0 0 18px}
+.trace-figure figcaption {font-weight:700;font-size:1.05rem}
+.decision-charts svg.tree-path {width:100%;max-width:780px;margin:10px 0;background:#f4f8f6;border:1px solid #d0dfd8;border-radius:5px}
+.tree-path .stop {cursor:pointer}
+.tree-path .node {fill:#00745e;stroke:white;stroke-width:1.5px}
+.tree-path .stop[aria-pressed=true] .node,.tree-path .stop:focus .node {fill:white;stroke:#075447;stroke-width:3px}
+.tree-inspector {border-left:3px solid #00745e;padding:6px 12px;overflow-wrap:anywhere}
+.tree-nav {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tree-nav button {background:white;border:1px solid #b9c8c0;color:#16483c;padding:6px 10px;cursor:pointer;border-radius:4px}
+.tree-nav button:disabled {opacity:.45;cursor:default}
+.policy-figure {margin:18px 0;border-block:1px solid #d0dfd8;padding:12px 0}
+.policy-figure figcaption {font-weight:700}
+#theo-lo caption {text-align:left;font-weight:650;padding:12px 0}
+#batch-rows a {text-decoration:underline;color:#075848}
+.batch-totals {display:flex;flex-wrap:wrap;gap:10px 24px;padding:12px 0}
+.batch-totals strong {display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+@media(max-width:810px){.workbench .sidebar{display:block;height:auto;position:static}.workbench .nav{justify-content:start}.workbench .brand{margin-bottom:.4em}.views{gap:12px}.workbench .workspace{grid-template-columns:minmax(0,1fr)}}

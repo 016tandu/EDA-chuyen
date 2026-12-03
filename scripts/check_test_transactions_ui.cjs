@@ -43,4 +43,5 @@ async function main() {
     console.log(JSON.stringify({ count, selected: title, decision: await page.$eval('#decision', el => el.textContent) }));
   } finally { await browser.close(); }
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { puppeteerModule };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

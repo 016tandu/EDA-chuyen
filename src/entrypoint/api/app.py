@@ -24,6 +24,9 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
+import asyncio
+from starlette.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 
@@ -32,8 +35,10 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.adapter.model_repository import ModelRepository
+from src.adapter.sandbox_catalog import sandbox_catalog
 from src.adapter.stateful_store import StatefulStore
 from src.usecase.conformal_engine import ConformalEngine
+from src.usecase.tree_trace import first_tree_trace
 from src.domain.conformal import ConformalCalibrationConfig, CalibrationArtifacts
 from src.domain.cost_matrix import CostMatrix
 from src.usecase.triage_service import PaymentTriageService, BlockingRuleError, InvalidModelFeature
@@ -47,6 +52,7 @@ from src.entrypoint.api.schemas import (
     DemoPaymentRequest,
     SimulatedPaymentRequest,
     DashboardSimulationRequest,
+    SandboxRequest,
     StatefulPaymentRequest,
     TriageResponse,
     SimulationTriageResponse,
@@ -123,7 +129,7 @@ def _init_triage_service() -> PaymentTriageService:
     )
 
 
-def _model_analysis(service: PaymentTriageService, row: pd.DataFrame):
+def _model_analysis(service: PaymentTriageService, row: pd.DataFrame, *, simulation=False, trace=None):
     shap_values = service.model.predict(row, pred_contrib=True)[0]
     feature_effects = []
     for name, effect in zip(service.feature_cols, shap_values[:-1]):
@@ -136,7 +142,18 @@ def _model_analysis(service: PaymentTriageService, row: pd.DataFrame):
                 effective_status = "unverified"
             elif value not in categories:
                 effective_status = "unseen"
+        source = "ieee_row" if not simulation else "form"
+        if value is None:
+            source = "missing"
+        elif simulation:
+            if name in {"card1", "ProductCD", "C1", "C2", "D1", "card_freq", "client_freq", "hour_of_day", "day_of_week"}:
+                source = "default"
+            elif name in {"amt_to_mean_card1", "amt_to_std_card1"}:
+                source = "estimated"
+            elif name in {"log_TransactionAmt", "P_emaildomain"}:
+                source = "derived"
         feature_effects.append({
+            "source": source,
             "feature": name, "value": value, "status": effective_status, "effect": float(effect),
         })
     feature_effects.sort(key=lambda item: abs(item["effect"]), reverse=True)
@@ -148,6 +165,7 @@ def _model_analysis(service: PaymentTriageService, row: pd.DataFrame):
         "total_effect_log_odds": total_effect,
         "final_log_odds": bias + total_effect,
         "feature_effects": feature_effects,
+        "tree_trace": trace or first_tree_trace(service.model, row),
     }
 
 @asynccontextmanager
@@ -181,10 +199,12 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     global triage_service
     errors = exc.errors()
     first_error = errors[0] if errors else {}
+    if isinstance(exc.body, dict) and "source_id" in exc.body:
+        first_error = next((error for error in errors if "SandboxRequest" in error.get("loc", ())), first_error)
     msg = f"Lỗi cú pháp tại [{'.'.join(str(loc) for loc in first_error.get('loc', []))}]: {first_error.get('msg', 'Không hợp lệ')}"
 
     # Ghi nhận sự kiện vào Telemetry
-    if triage_service and triage_service.telemetry:
+    if triage_service and triage_service.telemetry and request.url.path != "/api/v1/simulation/validate":
         triage_service.telemetry.record_transaction(
             transaction_id="SYNTAX_ERR",
             amount=100.0,
@@ -202,7 +222,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content=response_body.model_dump()
+        content={**response_body.model_dump(), "field": str(first_error.get("loc", [""])[-1])}
     )
 
 
@@ -264,8 +284,16 @@ def get_checkout():
 
 
 @app.get("/evidence", response_class=HTMLResponse)
-def get_evidence():
+def get_evidence(id: Optional[int] = None):
+    if id is not None:
+        return RedirectResponse(f"/transactions/{id}")
     return HTMLResponse(content=_load_template_html("evidence.html"))
+
+
+@app.get("/transactions/{transaction_id}", response_class=HTMLResponse)
+def transaction_page(transaction_id: int, request: Request):
+    demo_transaction_detail(transaction_id, request)
+    return HTMLResponse(_load_template_html("transaction-detail.html"), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/test-transactions", response_class=HTMLResponse)
@@ -426,7 +454,7 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
                 request.app.state.simulated_payments[req.transaction_id] = record
             raise
         row = triage_service._prepare_feature_row(req, triage_service._build_card_id(req))
-        record.update(result=result.model_dump(),
+        record.update(result=result.model_dump(), model_analysis=_model_analysis(triage_service, row, simulation=True),
                       feature_values={name: None if pd.isna(value) else str(value) for name, value in row.iloc[0].items()},
                       status="PENDING_OTP" if result.decision == "STEP_UP_2FA" else result.decision)
         with request.app.state.demo_order_lock:
@@ -477,7 +505,13 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
         and payment.card_network == features["card4"]
         and req.p_emaildomain == features["P_emaildomain"]
     )
-    record.update(result=result.model_dump(), feature_values=values,
+    analysis = _model_analysis(triage_service, row)
+    for item in analysis["feature_effects"]:
+        if item["feature"] in {"TransactionAmt", "card4", "P_emaildomain"}:
+            item["source"] = "form"
+        if item["feature"] in {"log_TransactionAmt", "amt_to_mean_card1", "amt_to_std_card1"} and item["value"] is not None:
+            item["source"] = "derived"
+    record.update(result=result.model_dump(), feature_values=values, model_analysis=analysis,
                   source_transaction_id=source["source_transaction_id"],
                   original_label=source["label"], input_unchanged=unchanged,
                   status="PENDING_OTP" if result.decision == "STEP_UP_2FA" else result.decision)
@@ -510,33 +544,64 @@ def health_check():
     )
 
 
+@app.get("/api/v1/simulation/seeds")
+def simulation_seeds():
+    return [{"source_id": source["source_transaction_id"], "card_number": source["card"],
+             "expected_decision": source["expected_decision"],
+             "transaction_amt": f["TransactionAmt"], "card_network": f["card4"],
+             "card_type": f["card6"], "email_domain": f["P_emaildomain"],
+             "device_info": f["DeviceInfo"], "device_type": f["DeviceType"]}
+            for source in sandbox_catalog().values() for f in [source["features"]]]
+
+
+@app.post("/api/v1/simulation/validate")
+def validate_simulation(payment: DashboardSimulationRequest | SandboxRequest):
+    return {"valid": True}
+
+
 @app.post("/api/v1/simulation/triage", response_model=SimulationTriageResponse)
-def simulate_dashboard_transaction(payment: DashboardSimulationRequest, request: Request):
+def simulate_dashboard_transaction(payment: DashboardSimulationRequest | SandboxRequest, request: Request):
     global triage_service
     if not triage_service:
         triage_service = _init_triage_service()
-    payload = {
-        "transaction_id": payment.transaction_id or (randbits(52) or 1),
-        "transaction_amt": payment.transaction_amt,
-        "card1": 12072,
-        "product_cd": "W",
-        "card4": payment.card_network,
-        "card6": payment.card_type,
-        "p_emaildomain": payment.email.rsplit("@", 1)[1].lower(),
-        "client_ip": payment.client_ip,
-        "device_info": payment.device_info,
-        "device_type": payment.device_type,
-        "explain": True,
-    }
+    sandbox = isinstance(payment, SandboxRequest)
+    if sandbox:
+        source = sandbox_catalog()[payment.source_id]
+        card = source["card"]
+        fields = source["features"].copy()
+        amount = payment.transaction_amt or fields["TransactionAmt"]
+        edited = amount != fields["TransactionAmt"]
+        if edited:
+            fields["TransactionAmt"] = amount
+            fields["log_TransactionAmt"] = float(np.log1p(amount))
+            mean, std = fields["card1_amt_mean"], fields["card1_amt_std"]
+            fields["amt_to_mean_card1"] = amount / (mean + 1e-5) if mean is not None else None
+            fields["amt_to_std_card1"] = (amount - mean) / (std + 1e-5) if None not in (mean, std) else None
+        row = pd.DataFrame([fields], columns=triage_service.feature_cols)
+        for col in row:
+            row[col] = row[col].astype("category") if col in triage_service.categorical_features else pd.to_numeric(row[col])
+        payload = {k: fields[k] for k in ("card1","card2","card3","card4","card6","addr1","addr2")}
+        payload.update(transaction_amt=amount, product_cd=fields["ProductCD"], p_emaildomain=fields["P_emaildomain"],
+                       device_info=fields["DeviceInfo"], device_type=fields["DeviceType"])
+    else:
+        card = payment.card_number
+        row = None
+        payload = {
+            "transaction_amt": payment.transaction_amt, "card1": 12072, "product_cd": "W",
+            "card4": payment.card_network, "card6": payment.card_type,
+            "p_emaildomain": payment.email.rsplit("@", 1)[1].lower(),
+            "device_info": payment.device_info, "device_type": payment.device_type,
+        }
+    payload.update(transaction_id=payment.transaction_id or (randbits(52) or 1), explain=True, client_ip=payment.client_ip)
     request.state.triage_payload = payload
-    rule_card_id = hashlib.sha256(payment.card_number.encode("ascii")).hexdigest()
+    rule_card_id = hashlib.sha256(card.encode("ascii")).hexdigest()
     category_status = {}
     for feature, value in (
-        ("card4", payment.card_network),
-        ("card6", payment.card_type),
+        ("card4", payload["card4"]),
+        ("card6", payload["card6"]),
         ("P_emaildomain", payload["p_emaildomain"]),
-        ("DeviceType", payment.device_type),
-        ("DeviceInfo", payment.device_info),
+        ("DeviceType", payload["device_type"]),
+        ("DeviceInfo", payload["device_info"]),
     ):
         categories = triage_service.category_values.get(feature)
         if not value:
@@ -549,25 +614,44 @@ def simulate_dashboard_transaction(payment: DashboardSimulationRequest, request:
             state = "unseen"
         category_status[feature] = {"value": value, "status": state}
     explanation_inputs = {
-        "amount_usd": payment.transaction_amt,
+        "amount_usd": payload["transaction_amt"],
         "client_ip": payment.client_ip,
         "categories": category_status,
     }
     record = {
         "transaction_id": payload["transaction_id"],
         "created_at": time.strftime("%H:%M:%S"),
-        "input": {"transaction_amt": payment.transaction_amt,
-                  "p_emaildomain": payload["p_emaildomain"], "card4": payment.card_network},
+        "input": {"transaction_amt": payload["transaction_amt"],
+                  "p_emaildomain": payload["p_emaildomain"], "card4": payload["card4"]},
         "feature_values": {},
         "source_transaction_id": None,
         "explanation_inputs": explanation_inputs,
         "origin": "dashboard_simulation",
     }
+    if sandbox:
+        explanation_inputs.update(source_id=payment.source_id, edited=edited)
+        record.update(source_transaction_id=payment.source_id, original_label=source["label"], input_unchanged=not edited)
     try:
         req = CheckoutRequest(**payload)
-        result = triage_service.process_transaction(req, rule_card_id=rule_card_id)
-        row = triage_service._prepare_feature_row(req, triage_service._build_card_id(req))
-        model_analysis = _model_analysis(triage_service, row)
+        result = triage_service.process_transaction(req, feature_row=row, rule_card_id=rule_card_id,
+                                                   on_stage=getattr(request.state, "on_stage", None))
+        if row is None:
+            row = triage_service._prepare_feature_row(req, triage_service._build_card_id(req))
+        trace = first_tree_trace(triage_service.model, row)
+        if on_stage := getattr(request.state, "on_stage", None):
+            values = []
+            for name in {step["feature"] for step in trace["steps"]}:
+                value = row[name].iloc[0]
+                values.append({"feature": name, "value": None if pd.isna(value) else str(value),
+                               "status": category_status.get(name, {}).get("status")})
+            on_stage("trace", tree=trace, features=values, cached=result.cache_hit)
+        model_analysis = _model_analysis(triage_service, row, simulation=not sandbox, trace=trace)
+        if sandbox and edited:
+            for item in model_analysis["feature_effects"]:
+                if item["feature"] == "TransactionAmt":
+                    item["source"] = "form"
+                elif item["feature"] in {"log_TransactionAmt", "amt_to_mean_card1", "amt_to_std_card1"} and item["value"] is not None:
+                    item["source"] = "derived"
         record.update(
             result=result.model_dump(),
             feature_values={name: None if pd.isna(value) else str(value) for name, value in row.iloc[0].items()},
@@ -600,6 +684,35 @@ def simulate_dashboard_transaction(payment: DashboardSimulationRequest, request:
                 record["transaction_id"] = new_id
             request.app.state.simulated_payments[payload["transaction_id"]] = record
         raise error
+
+
+@app.post("/api/v1/simulation/stream")
+async def stream_simulation(payment: DashboardSimulationRequest | SandboxRequest, request: Request):
+    """Report actual stages of one submission through the same simulation handler."""
+    async def events():
+        queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+        request.state.on_stage = lambda stage, **data: loop.call_soon_threadsafe(queue.put_nowait, {"stage": stage, **data})
+
+        async def run():
+            try:
+                result = await run_in_threadpool(simulate_dashboard_transaction, payment, request)
+                await queue.put({"status": 200, "result": result.model_dump()})
+            except BlockingRuleError as exc:
+                response = await blocking_rule_exception_handler(request, exc)
+                await queue.put({"status": 403, "result": json.loads(response.body)})
+            finally:
+                await queue.put(None)
+
+        task = asyncio.create_task(run())
+        try:
+            yield '{"stage":"validated"}\n'
+            while (event := await queue.get()) is not None:
+                yield json.dumps(event) + "\n"
+        finally:
+            await task
+
+    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/v1/checkout/triage", response_model=TriageResponse)

@@ -1,0 +1,11 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const pkg = path.resolve(path.dirname(require.resolve("d3")), "..");
+const {version} = JSON.parse(fs.readFileSync(path.join(pkg, "package.json"), "utf8"));
+if (version !== "7.9.0") throw new Error("The FastAPI templates require D3 7.9.0.");
+const vendor = path.join(root, "src/entrypoint/static/vendor");
+fs.mkdirSync(vendor, {recursive:true});
+fs.copyFileSync(path.join(pkg, "dist/d3.min.js"), path.join(vendor, "d3-7.9.0.min.js"));
+fs.copyFileSync(path.join(pkg, "LICENSE"), path.join(vendor, "D3-LICENSE.txt"));
+console.log("Installed browser bundle: d3@" + version);

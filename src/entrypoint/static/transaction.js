@@ -54,6 +54,10 @@ function renderTransactionExplanation(target, result, inputs) {
   add("LightGBM tính điểm " + score + ". Điểm này " + (decisionText[result.decision] || "được hệ thống trả về."));
   if (result.cache_hit) add("Đây là kết quả được lấy lại từ bộ nhớ đệm của cùng yêu cầu.");
   if (!inputs) return;
+  if (inputs.source_id) {
+    add("Nguồn IEEE-CIS #" + inputs.source_id + (inputs.edited ? " · đã thay số tiền và tính lại các đặc trưng liên quan." : " · giữ nguyên toàn bộ hàng đặc trưng gốc."));
+    return;
+  }
   const categories = inputs.categories;
   const explainCategory = (label, field) => {
     const item = categories[field];
@@ -71,9 +75,10 @@ function renderTransactionExplanation(target, result, inputs) {
   add("Các đặc trưng lịch sử và mã thẻ IEEE-CIS chưa lấy từ lịch sử thật: hệ thống dùng giá trị mặc định, ước lượng hoặc để thiếu. Vì vậy điểm này chưa phản ánh đầy đủ hành vi của thẻ.");
 }
 
-function renderModelAnalysis(target, analysis, probability) {
+function renderModelAnalysis(target, analysis, probability, result) {
   target.replaceChildren();
   if (!analysis) return;
+  if (window.d3 && typeof renderDecisionCharts === "function") renderDecisionCharts(target, analysis, result);
   const percent = value => (value * 100).toLocaleString("vi-VN", {maximumFractionDigits: 4}) + "%";
   const signed = value => (value >= 0 ? "+" : "") + value.toLocaleString("vi-VN", {
     minimumFractionDigits: 4, maximumFractionDigits: 4
@@ -106,6 +111,9 @@ function renderModelAnalysis(target, analysis, probability) {
 
   const describe = item => {
     let value = item.value == null ? "thiếu dữ liệu" : "giá trị " + item.value;
+    const sources = {default:"mặc định", estimated:"ước lượng", derived:"suy ra từ biểu mẫu",
+      form:"từ biểu mẫu", ieee_row:"từ dữ liệu phát lại"};
+    if (sources[item.source]) value += " (" + sources[item.source] + ")";
     if (item.status === "unseen") value += " · giá trị lạ, được mô hình xử lý là thiếu";
     if (item.status === "unverified") value += " · chưa xác minh được mã danh mục";
     const label = names[item.feature] || item.feature;

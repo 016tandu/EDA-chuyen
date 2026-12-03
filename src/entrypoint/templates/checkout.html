@@ -33,7 +33,7 @@ form.addEventListener("submit", async event => {
     if (!response.ok) {
       if (data.transaction_id) {
         transactionId = data.transaction_id;
-        $("detail").href = "/evidence?id=" + transactionId;
+        $("detail").href = "/transactions/" + transactionId;
         $("transaction-ref").textContent = "Mã giao dịch #" + transactionId;
         status("Thanh toán bị từ chối", data.message);
         form.querySelectorAll("input,select,button").forEach(control => control.disabled = true);
@@ -42,7 +42,7 @@ form.addEventListener("submit", async event => {
     }
     transactionId = data.transaction_id;
     $("transaction-ref").textContent = "Mã giao dịch #" + transactionId;
-    $("detail").href = "/evidence?id=" + transactionId;
+    $("detail").href = "/transactions/" + transactionId;
     form.querySelectorAll("input,select,button").forEach(control => control.disabled = true);
     if (data.decision === "APPROVE") status("Thanh toán được duyệt", "Yêu cầu thanh toán mô phỏng đã hoàn tất.");
     if (data.decision === "BLOCK") status("Thanh toán bị từ chối", "Hệ thống đã từ chối yêu cầu thanh toán.");

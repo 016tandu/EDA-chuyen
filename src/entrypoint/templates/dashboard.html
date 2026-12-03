@@ -21,38 +21,56 @@ dialog{width:min(420px,calc(100% - 24px));padding:23px;border:1px solid var(--li
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/payment/workbench.css">
+<link rel="stylesheet" href="/assets/payment/portal.css">
+<script defer src="/assets/payment/vendor/d3-7.9.0.min.js"></script>
+<script defer src="/assets/payment/charts.js"></script>
+<script defer src="/assets/payment/graph-panel.js"></script>
+<script defer src="/assets/payment/batch.js"></script>
+<script defer src="/assets/payment/sandbox.js"></script>
 <script src="/assets/payment/transaction.js?v=7"></script>
 </head>
 <body class="workbench">
 <div class="shell">
 <aside class="sidebar">
-  <a href="#tong-quan" class="brand"><span class="mark" aria-hidden="true">◈</span> Payment Shield</a>
-  <nav class="nav" aria-label="Điều hướng"><a href="#mo-phong" aria-current="location"><span aria-hidden="true">◇</span> Mô phỏng</a><a href="#giam-sat"><span aria-hidden="true">▤</span> Giám sát</a><a href="/test-transactions"><span aria-hidden="true">▤</span> Dữ liệu kiểm thử</a><a href="/checkout"><span aria-hidden="true">&#9671;</span> Trang thanh toán</a><a href="/stateful"><span aria-hidden="true">▤</span> Thử lịch sử Student</a><a href="/evidence"><span aria-hidden="true">▤</span> Giải thích và đánh giá</a></nav>
+  <a href="#mo-phong" class="brand">Payment Shield</a>
+  <nav class="nav" aria-label="Điều hướng"><a href="/dashboard" aria-current="page">Bàn vận hành</a><a href="/test-transactions">Phát lại dữ liệu có nhãn</a><a href="/checkout">Trang thanh toán</a><a href="/stateful">Lịch sử thẻ · Student</a><a href="/evidence">Tra cứu giao dịch</a></nav>
   <div class="sidebar-foot"><strong>IEEE-CIS Fraud Detection</strong>LightGBM · Mondrian Conformal</div>
 </aside>
 <main id="tong-quan">
   <div class="topline"><span>Bảng điều khiển</span><span id="connection" class="connection" role="status">Đang kết nối API</span></div>
-  <header class="hero"><div><h1>Điều phối rủi ro thanh toán</h1><p>Chạy giao dịch mẫu, đối chiếu điểm LightGBM và theo dõi từng tầng xử lý.</p></div></header>
+  <header class="desk-heading"><h1>Kiểm tra giao dịch</h1><p>LightGBM · Phân luồng trước khi ủy quyền thanh toán</p></header>
+  <nav class="views" aria-label="Không gian làm việc">
+    <a href="#mo-phong">Giao dịch đơn</a><a href="#theo-lo">Chạy theo lô</a><a href="#giam-sat">Giám sát phiên</a>
+  </nav>
   <section id="mo-phong">
     <div class="section-head"><h2>Mô phỏng giao dịch</h2><div class="demo-actions"><a class="button" href="/test-transactions">Xem danh sách giao dịch kiểm thử</a><a class="button primary" id="new-transaction" href="/checkout">+ Giao dịch mới</a></div></div>
     <div class="workspace">
       <form id="checkout" class="card">
         <div class="card-head"><div><h3>Thông tin thanh toán</h3><p class="sub">Nhập giao dịch giả lập. Mã giao dịch được tạo khi gửi.</p></div><span class="icon" aria-hidden="true">▱</span></div>
+        <fieldset><legend>Dữ liệu sandbox</legend><label>Bản ghi kiểm thử<select id="seed-choice"><option value="">Đang tải bản ghi…</option></select></label>
+        <button type="button" class="button" id="seed-data" disabled>Nạp dữ liệu kiểm thử</button>
+        <button type="button" class="button" id="clear-seed" hidden>Nhập thủ công</button>
+        <a class="button" href="/assets/payment/sandbox-transactions.csv" download>Tải CSV mẫu</a>
+        <p id="seed-note" class="hint" role="status">Chọn bản ghi để nạp các đặc trưng gốc.</p></fieldset>
         <div class="form-grid">
-          <label>Số tiền (USD)<input name="transaction_amt" type="number" min="0.01" max="1000000" step="0.01" required></label>
+          <label>Số tiền (USD)<input name="transaction_amt" type="number" min="0.001" max="1000000" step="0.001" required></label>
           <label>Số thẻ giả lập<input name="card_number" inputmode="numeric" maxlength="23" placeholder="13–19 chữ số" required></label>
-          <label>Email<input name="email" type="email" maxlength="100" required></label>
-          <label>Địa chỉ thanh toán<input name="address" maxlength="250" required></label>
+          <label>Email<input name="email" type="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" maxlength="100" required></label>
+          <label>Địa chỉ thanh toán<input name="address" minlength="3" maxlength="250" required></label>
           <label>Mạng thẻ<select name="card_network"><option value="visa">Visa</option><option value="mastercard">Mastercard</option><option value="discover">Discover</option><option value="american express">American Express</option></select></label>
           <label>Loại thẻ<select name="card_type"><option value="credit">Credit</option><option value="debit">Debit</option></select></label>
         </div>
         <details id="card-details"><summary>Thông tin kết nối giả lập</summary><div class="form-grid">
           <label>Địa chỉ IP<input name="client_ip" maxlength="45"></label>
+          <label>IBAN (tùy chọn)<input name="iban" maxlength="48" autocomplete="off"></label>
+          <label>BIC (tùy chọn)<input name="bic" maxlength="11" autocomplete="off"></label>
+          <label>Kiểm tra mã bưu chính<select name="billing_country"><option value="">Bỏ qua</option><option value="VN">Việt Nam</option><option value="US">Hoa Kỳ</option></select></label>
+          <label>Mã bưu chính<input name="postal_code" maxlength="10" autocomplete="off" disabled></label>
           <label>Loại thiết bị<select name="device_type"><option value="">Chưa xác định</option><option value="desktop">Máy tính</option><option value="mobile">Điện thoại / máy tính bảng</option></select></label>
           <label>Thông tin thiết bị<input name="device_info" maxlength="100" placeholder="Ví dụ: Windows, iOS Device"></label>
         </div>
         </details>
-        <p class="hint">Dùng thẻ giả lập. IP được kiểm tra theo quy tắc; địa chỉ chưa đưa vào mô hình. Số thẻ dùng để kiểm tra tần suất, mã thẻ mô hình dùng giá trị mặc định.</p>
+        <p class="hint">Dùng thẻ giả lập. IP và số thẻ phục vụ kiểm tra luật. Khi nhập thủ công, mã nhóm thẻ của mô hình dùng giá trị mặc định. IBAN, BIC và địa chỉ chỉ dùng để kiểm tra đầu vào.</p>
         <p id="simulation-error" class="error-text" role="alert"></p>
         <button type="submit" id="submit" class="button primary wide">Phân tích giao dịch</button>
         <button type="button" id="replay" class="button wide" hidden>Gửi lại cùng yêu cầu</button>
@@ -60,18 +78,23 @@ dialog{width:min(420px,calc(100% - 24px));padding:23px;border:1px solid var(--li
       <article class="card result" aria-labelledby="result-title">
         <div class="card-head"><div><h3 id="result-title">Giải thích quyết định</h3><p class="sub" id="result-id">Kết quả từ API phân luồng</p></div><span class="icon" aria-hidden="true">◈</span></div>
         <div id="outcome" class="outcome" role="status"><strong id="decision">Chờ giao dịch</strong><p id="reason">Chạy một kịch bản để xem cách hệ thống xử lý.</p></div>
+        <section id="dashboard-graph" data-tree-panel class="graph-section" hidden>
+          <h3>Đồ thị cây quyết định</h3>
+          <button type="button" class="button" data-show-graph aria-controls="dashboard-tree" id="view-tree">Hiển thị đồ thị</button>
+          <p data-graph-status role="status"></p><div class="decision-charts" data-graph-canvas id="dashboard-tree"></div>
+        </section>
         <p id="device-explanation" class="hint" hidden></p>
         <div><div class="row-between scoreline"><span>Điểm rủi ro LightGBM</span><strong id="score">—</strong></div><div class="scale" aria-hidden="true"><span id="pin" class="pin" hidden></span></div>
           <div class="scale-key" id="thresholds" hidden></div>
         </div>
-        <div class="facts"><div class="fact">Tập nhãn Conformal<strong id="labels">—</strong></div><div class="fact">Độ trễ API<strong id="latency">—</strong></div></div>
+        <div class="facts"><div class="fact">Tập nhãn Conformal<strong id="labels">—</strong></div><div class="fact">Thời gian phân luồng<strong id="latency">—</strong></div></div>
         <ol class="pipeline" aria-label="Các tầng xử lý" id="pipeline"><li>Đầu vào</li><li>Luật an ninh</li><li>Bộ nhớ đệm</li><li>LightGBM</li></ol>
         <button type="button" id="open-otp" class="button" hidden>Nhập mã OTP demo</button>
         <section id="explanation-panel" class="explanation-panel" hidden>
           <h3>Hệ thống đã xử lý như thế nào?</h3>
-          <div id="transaction-explanation"></div>
-          <div id="model-analysis"></div>
           <a id="transaction-detail-link" href="/evidence">Xem lại giao dịch này</a>
+          <div id="model-analysis"></div>
+          <div id="transaction-explanation"></div>
         </section>
         <details id="risk-details" hidden>
           <summary>Yếu tố ảnh hưởng đến điểm</summary>
@@ -80,6 +103,19 @@ dialog{width:min(420px,calc(100% - 24px));padding:23px;border:1px solid var(--li
         </details>
       </article>
     </div>
+  </section>
+  <section id="theo-lo" hidden>
+    <div class="section-head"><h2>Mô phỏng theo lô</h2></div>
+    <form id="batch-form" class="batch-controls">
+      <label>Số yêu cầu (1–100)<input name="count" type="number" min="1" max="100" value="20" required></label>
+      <label>Seed đầu vào<input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+      <label>Luồng giao dịch<select name="scenario"><option value="sandbox">Lấy mẫu từ bản ghi sandbox</option><option value="mixed">Nhiều thẻ và thiết bị</option><option value="burst">Liên tiếp cùng thẻ</option><option value="ip">Xen kẽ IP thuộc danh sách chặn</option></select></label>
+      <button class="button primary" id="run-batch">Chạy lô</button><button type="button" class="button" id="stop-batch" disabled>Dừng sau yêu cầu này</button>
+    </form>
+    <p class="hint">Các yêu cầu dùng dữ liệu giả lập, gửi lần lượt qua cùng API với giao dịch đơn. Seed tái lập mẫu đầu vào. Tần suất phụ thuộc thời điểm xử lý.</p>
+    <p id="batch-status" role="status">Chạy một lô để xem kết quả từng yêu cầu.</p>
+    <div id="batch-analysis"></div>
+    <div class="table-wrap"><table><caption>Kết quả trong lô hiện tại</caption><thead><tr><th>Lần gửi</th><th>Số tiền</th><th>Quyết định</th><th>Điểm</th><th>Bước cuối</th><th>Chi tiết</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
   </section>
   <section id="giam-sat">
     <div class="section-head"><h2>Giám sát phiên demo</h2><span class="hint" id="updated">Số liệu từ API</span></div>
@@ -118,8 +154,15 @@ const layers = ["LAYER_1_SCHEMA", "LAYER_2_RULE", "LAYER_3_CACHE", "LAYER_4_CONF
 const layerNames = ["Đầu vào", "Luật an ninh", "Bộ nhớ đệm", "Mô hình"];
 const barKeys = Object.keys(decisions);
 let lastPayload, pendingId, running = false, refreshing = false;
+let dashboardGraph;
+function updateDashboardGraph(trace,features,message) {
+  $("dashboard-graph").hidden = false;
+  dashboardGraph ??= createGraphPanel($("dashboard-graph"));
+  dashboardGraph.update(trace,features,message);
+}
 function controls() {
   for (const button of [$("submit"), $("replay")]) button.disabled = running;
+  for (const id of ["seed-choice","clear-seed","seed-data"]) $(id).disabled = running || !$("seed-choice").options[1];
   $("open-otp").disabled = running;
 }
 function showOutcome(title, reason, tone = "") {
@@ -138,7 +181,7 @@ function display(status, data, id) {
     BLOCK: "Lý do: " + data.message
   })[data.decision], tone);
   renderTransactionExplanation($("transaction-explanation"), data, data.explanation_inputs);
-  renderModelAnalysis($("model-analysis"), failed ? null : data.model_analysis, data.fraud_probability);
+  renderModelAnalysis($("model-analysis"), failed ? null : data.model_analysis, data.fraud_probability, data);
   if (data.payment_status === "AUTHORIZED") {
     const note = document.createElement("p");
     note.textContent = "Giao dịch này đã xác thực OTP thành công.";
@@ -146,8 +189,10 @@ function display(status, data, id) {
     showOutcome("Đã xác thực", "OTP mô phỏng đã hoàn tất cho giao dịch này.", "good");
   }
   $("explanation-panel").hidden = false;
+  updateDashboardGraph(data.model_analysis?.tree_trace,data.model_analysis?.feature_effects,
+    failed ? "Yêu cầu dừng trước bước mô hình. Không có cây để hiển thị." : "Đang vẽ cây…");
   $("transaction-detail-link").hidden = id == null;
-  if (id != null) $("transaction-detail-link").href = "/evidence?id=" + encodeURIComponent(id);
+  if (id != null) $("transaction-detail-link").href = "/transactions/" + encodeURIComponent(id);
   const score = failed ? null : data.fraud_probability;
   const deviceMessages = {
     recognized: "Thông tin thiết bị được mô hình nhận diện. Loại thiết bị được xử lý riêng.",
@@ -181,6 +226,13 @@ function display(status, data, id) {
     else item.removeAttribute("aria-current");
   });
   $("result-id").textContent = (id == null ? "Không có mã giao dịch" : "#" + id) + (data.cache_hit ? " · Kết quả từ bộ nhớ đệm" : "");
+  if (id != null) {
+    const link = document.createElement("a");
+    link.href = "/transactions/" + encodeURIComponent(id);
+    link.textContent = $("result-id").textContent;
+    $("result-id").replaceChildren(link);
+    if (data.explanation_inputs?.source_id) $("result-id").append(" · Bản ghi #" + data.explanation_inputs.source_id);
+  }
   pendingId = data.decision === "STEP_UP_2FA" && data.payment_status !== "AUTHORIZED" ? data.transaction_id : null;
   $("open-otp").hidden = pendingId == null;
 }
@@ -203,11 +255,12 @@ async function analyze(payload) {
   $("risk-details").hidden = true;
   $("device-explanation").hidden = true;
   $("explanation-panel").hidden = true;
+  $("dashboard-graph").hidden = true;
   $("result-id").textContent = "Đang tạo giao dịch";
   for (const step of $("pipeline").children) { step.className = ""; step.removeAttribute("aria-current"); }
   showOutcome("Đang xử lý", "Đang chờ phản hồi từ API.");
   try {
-    const [status, data] = await json("simulation/triage", payload);
+    const [status, data] = await streamPayment(payload);
     if (status !== 200 && status !== 403 && status !== 422) throw new Error("HTTP " + status);
     display(status, data, data.transaction_id ?? payload.transaction_id);
     lastPayload = status === 200 ? {...payload, transaction_id: data.transaction_id} : null;
@@ -226,16 +279,23 @@ async function analyze(payload) {
 form.addEventListener("invalid", event => {
   if ($("card-details").contains(event.target)) $("card-details").open = true;
 }, true);
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
-  const payload = transactionPayload(form);
-  if (!/^[0-9]{13,19}$/.test(payload.card_number)) {
+  const payload = form.dataset.sourceId ? {source_id:Number(form.dataset.sourceId),transaction_amt:form.elements.transaction_amt.valueAsNumber,
+    client_ip:form.elements.client_ip.value.trim() || null} : transactionPayload(form);
+  if (!payload.source_id && !/^[0-9]{13,19}$/.test(payload.card_number)) {
     $("simulation-error").textContent = "Số thẻ giả lập cần có 13–19 chữ số.";
     form.elements.card_number.focus();
     return;
   }
   $("simulation-error").textContent = "";
-  analyze(payload);
+  if (running) return;
+  running = true;
+  controls();
+  let valid;
+  try { valid = await validateOptionalFields(form,payload); }
+  finally { running = false; controls(); }
+  if (valid) analyze(payload);
 });
 $("replay").addEventListener("click", () => { if (lastPayload) analyze(lastPayload); });
 $("open-otp").addEventListener("click", () => {
@@ -318,7 +378,7 @@ async function refresh() {
       const transaction = element("td");
       if (item.detail_available) {
         const link = element("a", "#" + item.id);
-        link.href = "/evidence?id=" + encodeURIComponent(item.id);
+        link.href = "/transactions/" + encodeURIComponent(item.id);
         transaction.append(link);
       } else transaction.textContent = "#" + item.id;
       row.append(transaction, element("td", usd.format(item.amount)),
@@ -345,10 +405,6 @@ async function refresh() {
     refreshing = false;
   }
 }
-for (const link of document.querySelectorAll(".nav a")) link.addEventListener("click", () => {
-  for (const item of document.querySelectorAll(".nav a")) item.removeAttribute("aria-current");
-  link.setAttribute("aria-current", "location");
-});
 refresh();
 setInterval(refresh, 5000);
 </script>
