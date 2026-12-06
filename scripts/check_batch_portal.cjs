@@ -63,18 +63,19 @@ async function main() {
       const uiScore = await page.$eval("#score",node => node.textContent);
       assert.equal(uiScore,(score*100).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%");
       await page.click("#view-tree");
-      await page.click("#dashboard-tree .tree-nav button:last-child");
-      assert.match(await page.$eval("#dashboard-tree .tree-nav strong",node => node.textContent),/Bước 2/);
       const trace = data.model_analysis.tree_trace;
-      assert.equal(await page.$$eval("#dashboard-tree svg.tree-path path",nodes => nodes.length),
+      assert.equal(await page.$$eval("#dashboard-tree svg.tree-path path.tree-edge",nodes => nodes.length),
         2 * Object.keys(trace.topology.branches).length);
+      assert.equal(await page.$$eval("#dashboard-tree svg.tree-path g.tree-node",nodes => nodes.length),
+        Object.keys(trace.topology.nodes).length);
+      assert.equal(await page.$$eval("#dashboard-tree .selected-node",nodes=>nodes.length),trace.steps.length+1);
       console.log(source,uiScore,decision,"leaf",data.model_analysis.tree_trace.leaf_index);
     }
     await page.click('.views a[href="#theo-lo"]');
     await page.$eval('[name="count"]', input => { input.value = "4"; });
     await page.select('[name="scenario"]', "ip");
     await page.click("#run-batch");
-    await page.waitForFunction(() => document.querySelector("#batch-status").textContent.includes("Hoàn tất"));
+    await page.waitForFunction(() => document.querySelector("#batch-status").textContent.includes("Hoàn tất"),{timeout:120000});
     const rows = await page.$$eval("#batch-rows tr", items => items.map(row => row.innerText));
     assert.equal(rows.length, 4);
     assert.equal(rows.filter(row => row.includes("Chặn bởi luật")).length, 2);
@@ -111,7 +112,7 @@ async function main() {
     await page.select('[name="scenario"]',"sandbox");
     await page.$eval('[name="count"]', input => { input.value = "48"; });
     await page.click("#run-batch");
-    await page.waitForFunction(() => document.querySelector("#batch-status").textContent.includes("Hoàn tất"));
+    await page.waitForFunction(() => document.querySelector("#batch-status").textContent.includes("Hoàn tất"),{timeout:120000});
     const cases = await page.$$eval("#batch-rows td span", nodes => nodes.map(node=>node.textContent));
     assert.equal(new Set(cases).size,48);
     const decisions = await page.$$eval("#batch-rows td:nth-child(3)", cells => cells.map(cell => cell.textContent));

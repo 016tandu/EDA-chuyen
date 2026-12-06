@@ -15,6 +15,7 @@ import time
 import json
 import hashlib
 from pathlib import Path
+from functools import lru_cache
 from secrets import randbits, token_urlsafe
 from threading import Lock
 import numpy as np
@@ -34,13 +35,15 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+from src.adapter.analytics_store import AnalyticsStore, utc_now
+from src.entrypoint.api.analytics import router as analytics_router
 from src.adapter.model_repository import ModelRepository
 from src.adapter.sandbox_catalog import sandbox_catalog
 from src.adapter.stateful_store import StatefulStore
 from src.usecase.conformal_engine import ConformalEngine
-from src.usecase.tree_trace import first_tree_trace
+from src.usecase.tree_trace import first_tree_trace, trace_for_leaf
 from src.domain.conformal import ConformalCalibrationConfig, CalibrationArtifacts
-from src.domain.cost_matrix import CostMatrix
+from src.domain.cost_matrix import CostMatrix, TriageDecision
 from src.usecase.triage_service import PaymentTriageService, BlockingRuleError, InvalidModelFeature
 from src.usecase.test_transaction import (
     TransactionNotInTestSet, list_test_transactions, load_test_transaction, raw_test_transaction,
@@ -95,6 +98,9 @@ def _load_template_html(filename: str) -> str:
             content = f.read()
     else:
         return "<h1>Payment Shield (Template missing)</h1>"
+    if "__PORTAL_NAVIGATION__" in content:
+        navigation = Path(template_path).with_name("portal-navigation.html").read_text(encoding="utf-8")
+        content = content.replace("__PORTAL_NAVIGATION__", navigation)
     if filename == "dashboard.html":
         return content.replace("__DEMO_MODEL_SAMPLES__", json.dumps(DEMO_MODEL_SAMPLES))
     if filename == "checkout.html":
@@ -165,6 +171,7 @@ def _model_analysis(service: PaymentTriageService, row: pd.DataFrame, *, simulat
         "total_effect_log_odds": total_effect,
         "final_log_odds": bias + total_effect,
         "feature_effects": feature_effects,
+        "leaf_indices": service.model.predict(row, pred_leaf=True).ravel().astype(int).tolist(),
         "tree_trace": trace or first_tree_trace(service.model, row),
     }
 
@@ -175,11 +182,27 @@ async def lifespan(app: FastAPI):
     dashboard_html_content = _load_template_html("dashboard.html")
     triage_service = _init_triage_service()
     app.state.demo_orders = {}
-    app.state.simulated_payments = {}
+    db_path = Path(PROJECT_ROOT) / "data" / "analytics" / "portal.sqlite3"
+    url = os.environ.get("FRAUD_DATABASE_URL")
+    if not url:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        url = "sqlite:///" + db_path.as_posix()
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    app.state.analytics = AnalyticsStore(url)
+    models = Path(PROJECT_ROOT) / "models"
+    app.state.versions = {
+        key: hashlib.sha256(path.read_bytes()).hexdigest()
+        for key, path in [("model", models / "baseline_lightgbm/model.joblib"),
+                          ("policy", models / "conformal_artifacts.json")]
+    }
     app.state.demo_order_lock = Lock()
     app.state.stateful_store = None
     app.state.stateful_init_lock = Lock()
-    yield
+    try:
+        yield
+    finally:
+        app.state.analytics.engine.dispose()
 
 
 app = FastAPI(
@@ -188,6 +211,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+app.include_router(analytics_router)
 app.mount("/assets/payment", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "..", "static")), name="payment-assets")
 
 
@@ -204,10 +228,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     msg = f"Lỗi cú pháp tại [{'.'.join(str(loc) for loc in first_error.get('loc', []))}]: {first_error.get('msg', 'Không hợp lệ')}"
 
     # Ghi nhận sự kiện vào Telemetry
-    if triage_service and triage_service.telemetry and request.url.path != "/api/v1/simulation/validate":
+    if triage_service and triage_service.telemetry and request.method == "POST" and request.url.path != "/api/v1/simulation/validate":
         triage_service.telemetry.record_transaction(
             transaction_id="SYNTAX_ERR",
-            amount=100.0,
+            amount=0.0,
             layer="LAYER_1_SCHEMA",
             decision="FAST_FAIL_ERROR",
             latency_ms=1.5,
@@ -264,7 +288,6 @@ async def blocking_rule_exception_handler(request: Request, exc: BlockingRuleErr
 # --------------------------------------------------------------------------
 # WEB DASHBOARD ENDPOINTS
 # --------------------------------------------------------------------------
-@app.get("/", response_class=HTMLResponse)
 @app.get("/dashboard", response_class=HTMLResponse)
 def get_dashboard():
     """Phục vụ giao diện điều khiển Dual-View Dashboard hoàn chỉnh."""
@@ -278,6 +301,44 @@ def get_dashboard():
 # --------------------------------------------------------------------------
 # API ENDPOINTS
 # --------------------------------------------------------------------------
+@app.get("/", response_class=HTMLResponse)
+@app.get("/analytics", response_class=HTMLResponse)
+@app.get("/analytics/transactions", response_class=HTMLResponse)
+def analytics_page():
+    return HTMLResponse(_load_template_html("analytics.html"), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/analytics/reports/{view}", response_class=HTMLResponse)
+def report_page(view: str):
+    if view not in {"risk", "devices", "otp", "model", "policy", "explanations", "health"}:
+        raise HTTPException(404)
+    return HTMLResponse(_load_template_html("analytics-report.html"), headers={"Cache-Control": "no-store"})
+
+
+@lru_cache(maxsize=1)
+def sandbox_experiment(service):
+    cases = list(sandbox_catalog().values())
+    rows = pd.DataFrame([case["features"] for case in cases], columns=service.feature_cols)
+    for column in rows:
+        rows[column] = rows[column].astype("category") if column in service.categorical_features else pd.to_numeric(rows[column])
+    scores = service.model.predict(rows)
+    contributions = np.abs(service.model.predict(rows, pred_contrib=True)[:, :-1]).mean(axis=0)
+    return {"cases": [{"id": case["source_transaction_id"], "label": case["label"],
+                       "amount": case["features"]["TransactionAmt"], "score": float(score),
+                       "costs": {action.value: service.cost_matrix.calculate_cost(action, case["label"],
+                                    case["features"]["TransactionAmt"]) for action in TriageDecision}}
+                      for case, score in zip(cases, scores)],
+            "importance": sorted([{"name": name, "mean_abs_shap": float(effect)}
+                                  for name, effect in zip(service.feature_cols, contributions)],
+                                 key=lambda item: item["mean_abs_shap"], reverse=True)[:20],
+            "thresholds": service.conformal_engine.artifacts.optimal_cost_thresholds}
+
+
+@app.get("/api/v1/analytics/sandbox-experiment")
+def sandbox_experiment_data():
+    return sandbox_experiment(triage_service)
+
+
 @app.get("/checkout", response_class=HTMLResponse)
 def get_checkout():
     return HTMLResponse(content=_load_template_html("checkout.html"))
@@ -408,24 +469,45 @@ def demo_evaluation():
 
 @app.get("/api/v1/demo/transactions")
 def list_demo_transactions(request: Request):
-    with request.app.state.demo_order_lock:
-        records = list(request.app.state.simulated_payments.values())
-        return [{
-            "transaction_id": item["transaction_id"],
-            "created_at": item["created_at"],
-            "amount": item["input"]["transaction_amt"],
-            "status": item["status"],
-            "decision": item["result"].get("decision", "RULE_BLOCK"),
-        } for item in reversed(records)]
+    return request.app.state.analytics.page()
 
 
 @app.get("/api/v1/demo/transactions/{transaction_id}")
 def demo_transaction_detail(transaction_id: int, request: Request):
-    with request.app.state.demo_order_lock:
-        record = request.app.state.simulated_payments.get(transaction_id)
+    record = request.app.state.analytics.get(transaction_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy giao dịch trong phiên.")
     return record
+
+
+@app.get("/api/v1/demo/transactions/{transaction_id}/trees/{index}")
+def saved_tree(transaction_id: int, index: int, request: Request):
+    record = demo_transaction_detail(transaction_id, request)
+    analysis = record.get("model_analysis") or {}
+    if index == 0 and analysis.get("tree_trace"):
+        stored = analysis["tree_trace"]
+        if record.get("versions", {}).get("model") == request.app.state.versions["model"]:
+            return trace_for_leaf(triage_service.model, index, stored["leaf_index"])
+        return stored
+    leaves = analysis.get("leaf_indices", [])
+    if not 0 <= index < len(leaves):
+        raise HTTPException(404, "Hồ sơ không chứa cây này.")
+    if record["versions"]["model"] != request.app.state.versions["model"]:
+        raise HTTPException(409, "Cần đúng phiên bản mô hình của giao dịch để dựng cây này.")
+    return trace_for_leaf(triage_service.model, index, leaves[index])
+
+
+def save_record(request, record):
+    record.setdefault("source", "checkout")
+    record["versions"] = request.app.state.versions
+    if record.get("model_analysis"):
+        calibration = triage_service.conformal_engine.artifacts
+        record["calibration"] = {"alpha_legit": calibration.config.alpha_legit, "alpha_fraud": calibration.config.alpha_fraud,
+                                 "q_legit": calibration.q_hat_0, "q_fraud": calibration.q_hat_1}
+    try:
+        return request.app.state.analytics.save(record)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
 
 
 @app.post("/api/v1/demo/payments")
@@ -441,7 +523,7 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
         req = CheckoutRequest(**payload)
         request.state.triage_payload = payload
         record = {
-            "transaction_id": req.transaction_id, "created_at": time.strftime("%H:%M:%S"),
+            "transaction_id": req.transaction_id, "created_at": utc_now(),
             "input": {"transaction_amt": req.transaction_amt, "p_emaildomain": req.p_emaildomain,
                       "card4": req.card4}, "feature_values": {}, "source_transaction_id": None,
         }
@@ -450,15 +532,13 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
         except BlockingRuleError as error:
             record.update(result={"layer": "LAYER_2_RULE", "message": error.message,
                                   "error_code": error.error_code}, status="RULE_BLOCK")
-            with request.app.state.demo_order_lock:
-                request.app.state.simulated_payments[req.transaction_id] = record
+            save_record(request, record)
             raise
         row = triage_service._prepare_feature_row(req, triage_service._build_card_id(req))
         record.update(result=result.model_dump(), model_analysis=_model_analysis(triage_service, row, simulation=True),
                       feature_values={name: None if pd.isna(value) else str(value) for name, value in row.iloc[0].items()},
                       status="PENDING_OTP" if result.decision == "STEP_UP_2FA" else result.decision)
-        with request.app.state.demo_order_lock:
-            request.app.state.simulated_payments[req.transaction_id] = record
+        save_record(request, record)
         return result
     source = json.loads((Path(PROJECT_ROOT) / "models" / f"demo_ieee_{card_key}.json").read_text(encoding="utf-8"))
     features = source["features"]
@@ -474,7 +554,7 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
     request.state.triage_payload = payload
     record = {
         "transaction_id": req.transaction_id,
-        "created_at": time.strftime("%H:%M:%S"),
+        "created_at": utc_now(),
         "input": {"transaction_amt": payment.transaction_amt, "p_emaildomain": req.p_emaildomain,
                   "card4": payment.card_network},
         "feature_values": {},
@@ -496,8 +576,7 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
     except BlockingRuleError as error:
         record.update(result={"layer": "LAYER_2_RULE", "message": error.message,
                               "error_code": error.error_code}, status="RULE_BLOCK")
-        with request.app.state.demo_order_lock:
-            request.app.state.simulated_payments[req.transaction_id] = record
+        save_record(request, record)
         raise
     values = {name: None if pd.isna(value) else str(value) for name, value in row.iloc[0].items()}
     unchanged = (
@@ -515,21 +594,16 @@ def create_simulated_payment(payment: SimulatedPaymentRequest, request: Request)
                   source_transaction_id=source["source_transaction_id"],
                   original_label=source["label"], input_unchanged=unchanged,
                   status="PENDING_OTP" if result.decision == "STEP_UP_2FA" else result.decision)
-    with request.app.state.demo_order_lock:
-        request.app.state.simulated_payments[req.transaction_id] = record
+    save_record(request, record)
     return result
 
 
 @app.post("/api/v1/demo/transactions/{transaction_id}/verify")
 def verify_simulated_payment(transaction_id: int, verification: Verify2FARequest, request: Request):
-    with request.app.state.demo_order_lock:
-        record = request.app.state.simulated_payments.get(transaction_id)
-        if not record or record["status"] != "PENDING_OTP" or verification.transaction_id != transaction_id:
-            raise HTTPException(status_code=409, detail="Giao dịch không chờ xác thực.")
-        result = verify_2fa(verification)
-        if result.verified:
-            record["status"] = "AUTHORIZED"
-        return result
+    result = verify_2fa(verification)
+    if verification.transaction_id != transaction_id or not request.app.state.analytics.verify(transaction_id, result.verified):
+        raise HTTPException(status_code=409, detail="Giao dịch không chờ xác thực.")
+    return result
 
 
 @app.get("/api/v1/health", response_model=HealthResponse)
@@ -564,6 +638,14 @@ def simulate_dashboard_transaction(payment: DashboardSimulationRequest | Sandbox
     global triage_service
     if not triage_service:
         triage_service = _init_triage_service()
+    received_at = utc_now()
+    timeline = [{"stage": "validated", "at": received_at}]
+
+    def stage(name, **data):
+        timeline.append({"stage": name, "at": utc_now()})
+        if name not in {"model_scored", "policy_evaluated"} and (notify := getattr(request.state, "on_stage", None)):
+            notify(name, **data)
+
     sandbox = isinstance(payment, SandboxRequest)
     if sandbox:
         source = sandbox_catalog()[payment.source_id]
@@ -620,21 +702,34 @@ def simulate_dashboard_transaction(payment: DashboardSimulationRequest | Sandbox
     }
     record = {
         "transaction_id": payload["transaction_id"],
-        "created_at": time.strftime("%H:%M:%S"),
         "input": {"transaction_amt": payload["transaction_amt"],
                   "p_emaildomain": payload["p_emaildomain"], "card4": payload["card4"]},
         "feature_values": {},
         "source_transaction_id": None,
         "explanation_inputs": explanation_inputs,
         "origin": "dashboard_simulation",
+        "source": "sandbox" if sandbox else "manual", "batch_id": str(payment.batch_id) if payment.batch_id else None,
+        "device": payload["device_type"], "timeline": timeline, "created_at": received_at,
+        "fingerprint": hashlib.sha256(json.dumps([payload, rule_card_id, payment.source_id if sandbox else None,
+                                                  str(payment.batch_id)], sort_keys=True).encode()).hexdigest(),
     }
     if sandbox:
         explanation_inputs.update(source_id=payment.source_id, edited=edited)
-        record.update(source_transaction_id=payment.source_id, original_label=source["label"], input_unchanged=not edited)
+        record.update(source_transaction_id=payment.source_id, source_seconds=source["source_seconds"],
+                      original_label=source["label"], input_unchanged=not edited)
+    previous = request.app.state.analytics.get(payment.transaction_id) if payment.transaction_id else None
+    if previous and (record["fingerprint"] != previous.get("fingerprint") or previous["status"] == "RULE_BLOCK"):
+        raise HTTPException(409, "Mã giao dịch đã được sử dụng. Hãy tạo mã mới.")
     try:
         req = CheckoutRequest(**payload)
         result = triage_service.process_transaction(req, feature_row=row, rule_card_id=rule_card_id,
-                                                   on_stage=getattr(request.state, "on_stage", None))
+                                                   on_stage=stage, prior_result=previous["result"] if previous else None)
+        if previous:
+            analysis = previous["model_analysis"]
+            if notify := getattr(request.state, "on_stage", None):
+                notify("trace", tree=analysis["tree_trace"], features=analysis["feature_effects"], cached=True)
+            return SimulationTriageResponse(**result.model_dump(), device_info_status=category_status["DeviceInfo"]["status"],
+                explanation_inputs=previous["explanation_inputs"], payment_status=previous["status"], model_analysis=analysis)
         if row is None:
             row = triage_service._prepare_feature_row(req, triage_service._build_card_id(req))
         trace = first_tree_trace(triage_service.model, row)
@@ -658,15 +753,16 @@ def simulate_dashboard_transaction(payment: DashboardSimulationRequest | Sandbox
             model_analysis=model_analysis,
             status="PENDING_OTP" if result.decision == "STEP_UP_2FA" else result.decision,
         )
-        with request.app.state.demo_order_lock:
-            # A cache replay must not revert an already completed OTP.
-            previous = request.app.state.simulated_payments.get(req.transaction_id)
-            if previous and previous["status"] == "AUTHORIZED" and result.cache_hit:
-                record["status"] = "AUTHORIZED"
-            request.app.state.simulated_payments[req.transaction_id] = record
+        timeline.append({"stage": "decision", "at": utc_now()})
+        saved = save_record(request, record)
+        if saved["status"] == "RULE_BLOCK":
+            raise HTTPException(409, "Mã giao dịch đã có quyết định chặn bởi luật.")
+        response = dict(saved["result"])
+        if saved is not record:
+            response.update(cache_hit=True)
         return SimulationTriageResponse(
-            **result.model_dump(), device_info_status=category_status["DeviceInfo"]["status"],
-            explanation_inputs=explanation_inputs, payment_status=record["status"], model_analysis=model_analysis,
+            **response, device_info_status=saved["explanation_inputs"]["categories"]["DeviceInfo"]["status"],
+            explanation_inputs=saved["explanation_inputs"], payment_status=saved["status"], model_analysis=saved["model_analysis"],
         )
     except BlockingRuleError as error:
         if error.error_code == "RULE_VELOCITY_EXCEEDED":
@@ -677,12 +773,11 @@ def simulate_dashboard_transaction(payment: DashboardSimulationRequest | Sandbox
             )
         record.update(result={"layer": "LAYER_2_RULE", "message": error.message,
                               "error_code": error.error_code}, status="RULE_BLOCK")
-        with request.app.state.demo_order_lock:
-            if payload["transaction_id"] in request.app.state.simulated_payments:
-                new_id = randbits(52) or 1
-                payload["transaction_id"] = new_id
-                record["transaction_id"] = new_id
-            request.app.state.simulated_payments[payload["transaction_id"]] = record
+        timeline.append({"stage": "rule_block", "at": utc_now()})
+        record["result"]["latency_ms"] = error.latency_ms
+        if payment.transaction_id and request.app.state.analytics.get(payment.transaction_id):
+            payload["transaction_id"] = record["transaction_id"] = randbits(52) or 1
+        save_record(request, record)
         raise error
 
 
@@ -701,6 +796,8 @@ async def stream_simulation(payment: DashboardSimulationRequest | SandboxRequest
             except BlockingRuleError as exc:
                 response = await blocking_rule_exception_handler(request, exc)
                 await queue.put({"status": 403, "result": json.loads(response.body)})
+            except HTTPException as exc:
+                await queue.put({"status": exc.status_code, "result": {"message": exc.detail}})
             finally:
                 await queue.put(None)
 
@@ -812,10 +909,9 @@ def get_telemetry_stats(request: Request):
     if not triage_service:
         triage_service = _init_triage_service()
     stats = triage_service.telemetry.get_summary_stats()
-    with request.app.state.demo_order_lock:
-        ids = set(request.app.state.simulated_payments)
     for item in stats["recent_audit_stream"]:
-        item["detail_available"] = str(item["id"]) in {str(value) for value in ids}
+        key = str(item["id"])
+        item["detail_available"] = key.isdigit() and request.app.state.analytics.has(int(key))
     return stats
 
 

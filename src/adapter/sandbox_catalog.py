@@ -17,7 +17,7 @@ def sandbox_catalog():
             sid = int(row["source_id"])
             features = {col: (None if row[col] == "" else row[col] if col in categories else float(row[col]))
                         for col in meta["features"]}
-            records[sid] = {"source_transaction_id": sid, "card": row["sandbox_card"],
+            records[sid] = {"source_transaction_id": sid, "source_seconds": int(row["source_seconds"]) if row.get("source_seconds") else None, "card": row["sandbox_card"],
                             "label": int(row["original_label"]), "expected_decision": row["expected_decision"],
                             "features": features}
     return records

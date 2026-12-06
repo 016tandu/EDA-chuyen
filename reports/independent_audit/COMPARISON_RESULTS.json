@@ -1,0 +1,487 @@
+{
+  "checks": {
+    "hash:data/raw/train_transaction.csv": {
+      "expected": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+      "observed": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+      "pass": true
+    },
+    "hash:data/raw/train_identity.csv": {
+      "expected": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c",
+      "observed": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c",
+      "pass": true
+    },
+    "hash:data/processed/train_transaction.parquet": {
+      "expected": "b841d453d78cf6eef93a0f321374aa8128d2059fa25a84a555d6d8c48754f6a2",
+      "observed": "b841d453d78cf6eef93a0f321374aa8128d2059fa25a84a555d6d8c48754f6a2",
+      "pass": true
+    },
+    "hash:data/processed/train_identity.parquet": {
+      "expected": "1a4f6d24b7f766ba5fa7904c3e6895e287099d6f4ce450110349b48dd1d099ad",
+      "observed": "1a4f6d24b7f766ba5fa7904c3e6895e287099d6f4ce450110349b48dd1d099ad",
+      "pass": true
+    },
+    "hash:models/baseline_lightgbm/model.joblib": {
+      "expected": "2ba7e6dea6954f4b03194bd1993cd566bf0a53414549624acf2565a5c9303a0a",
+      "observed": "2ba7e6dea6954f4b03194bd1993cd566bf0a53414549624acf2565a5c9303a0a",
+      "pass": true
+    },
+    "hash:models/baseline_lightgbm/metadata.json": {
+      "expected": "12599006ab6ad51125f8ed95a85eb37240c6e232f815d625cb42408895441dd2",
+      "observed": "12599006ab6ad51125f8ed95a85eb37240c6e232f815d625cb42408895441dd2",
+      "pass": true
+    },
+    "hash:models/conformal_artifacts.json": {
+      "expected": "dbec651c90f6f47572287b5857dbbdac2526d8cc576aa9ec270274ff810a7035",
+      "observed": "dbec651c90f6f47572287b5857dbbdac2526d8cc576aa9ec270274ff810a7035",
+      "pass": true
+    },
+    "hash:src/usecase/feature_engineering.py": {
+      "expected": "ace87e7a5fa0ab26fbe2bda98fcfecf4caa00ef5d7d92349717d8a766d5e3c87",
+      "observed": "ace87e7a5fa0ab26fbe2bda98fcfecf4caa00ef5d7d92349717d8a766d5e3c87",
+      "pass": true
+    },
+    "hash:src/usecase/conformal_engine.py": {
+      "expected": "e6a69a443e94eb44d273ce1279f639413dd3b6e1f886eb84e88fc0b2465335b7",
+      "observed": "e6a69a443e94eb44d273ce1279f639413dd3b6e1f886eb84e88fc0b2465335b7",
+      "pass": true
+    },
+    "hash:src/domain/cost_matrix.py": {
+      "expected": "bef4ac50fdca41042aba49847276336dda944ae7b0e2bb30ae2dfe6ae70c5eec",
+      "observed": "bef4ac50fdca41042aba49847276336dda944ae7b0e2bb30ae2dfe6ae70c5eec",
+      "pass": true
+    },
+    "hash:reports/metrics_baseline.json": {
+      "expected": "869d7d0555873a088fe7415be949a3316f6d1d5214b4d781cbe95e1b2779de89",
+      "observed": "869d7d0555873a088fe7415be949a3316f6d1d5214b4d781cbe95e1b2779de89",
+      "pass": true
+    },
+    "hash:reports/metrics_conformal.json": {
+      "expected": "90f7ad8d9082b4fabb6f9d4512160083fe769ad07742557774adf6e16b987b6a",
+      "observed": "90f7ad8d9082b4fabb6f9d4512160083fe769ad07742557774adf6e16b987b6a",
+      "pass": true
+    },
+    "hash:test_script_log/stage3_summary.json": {
+      "expected": "0cf5083f1920f5affd259f5b624e8bd60211ad232c6cf7587cf1088259dc5d33",
+      "observed": "0cf5083f1920f5affd259f5b624e8bd60211ad232c6cf7587cf1088259dc5d33",
+      "pass": true
+    },
+    "hash:report/chapters/03_methodology.typ": {
+      "expected": "03faa958fb63b675ed8634a121400f3b927a55b14af5e607e2ac244d8aadf5e7",
+      "observed": "03faa958fb63b675ed8634a121400f3b927a55b14af5e607e2ac244d8aadf5e7",
+      "pass": true
+    },
+    "hash:src/usecase/baseline_model.py": {
+      "expected": "2c701af847901bd8fbf1bd706c8b0cf8ed06fb540966265261f96e7ba8b28d3b",
+      "observed": "2c701af847901bd8fbf1bd706c8b0cf8ed06fb540966265261f96e7ba8b28d3b",
+      "pass": true
+    },
+    "hash:scripts/verify_thesis_evidence.py": {
+      "expected": "f89bac20552565efa2f1b45c305fb0c6a7f3544099e80b2bbc248e210296ca5c",
+      "observed": "f89bac20552565efa2f1b45c305fb0c6a7f3544099e80b2bbc248e210296ca5c",
+      "pass": true
+    },
+    "raw_head:transaction": {
+      "expected": "all cells within 1e-12",
+      "observed": "all cells within 1e-12",
+      "pass": true
+    },
+    "raw_head:identity": {
+      "expected": "all cells within 1e-12",
+      "observed": "all cells within 1e-12",
+      "pass": true
+    },
+    "labels": {
+      "expected": {
+        "1": 20663,
+        "0": 569877
+      },
+      "observed": {
+        "0": 569877,
+        "1": 20663
+      },
+      "pass": true
+    },
+    "splits": {
+      "expected": [
+        410601,
+        85303,
+        94636
+      ],
+      "observed": [
+        410601,
+        85303,
+        94636
+      ],
+      "pass": true
+    },
+    "features_head": {
+      "expected": "5 x 440 cells reconstructed independently",
+      "observed": "match",
+      "pass": true
+    },
+    "feature_names": {
+      "expected": 440,
+      "observed": 440,
+      "pass": true
+    },
+    "prediction:calib": {
+      "expected": 0,
+      "observed": 1.1102230246251565e-16,
+      "pass": true
+    },
+    "label:calib": {
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    "nonconformity": {
+      "expected": 0,
+      "observed": 1.1102230246251565e-16,
+      "pass": true
+    },
+    "amount": {
+      "expected": 0,
+      "observed": 0.0,
+      "pass": true
+    },
+    "prediction:test": {
+      "expected": 0,
+      "observed": 1.1102230246251565e-16,
+      "pass": true
+    },
+    "label:test": {
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    "test_decisions": {
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    "grid_every_cell": {
+      "expected": 0,
+      "observed": 2.994784153997898e-08,
+      "pass": true
+    },
+    "expanded_minimum": {
+      "expected": [
+        0.003,
+        1.0,
+        15498.864
+      ],
+      "observed": {
+        "low": 0.003,
+        "high": 1.0,
+        "cost": 15498.864000027126,
+        "shape": [
+          301,
+          142
+        ]
+      },
+      "pass": true
+    },
+    "latency_aggregation:wall_ms": {
+      "expected": [
+        197.6115299998734,
+        184.3318499995803,
+        257.6062100000854,
+        275.9933250004906
+      ],
+      "observed": [
+        197.6115299998734,
+        184.3318499995803,
+        257.6062100000854,
+        275.99332500049053
+      ],
+      "pass": true
+    },
+    "latency_aggregation:core_ms": {
+      "expected": [
+        44.86749999999999,
+        43.295,
+        43.992000000000004,
+        80.37529999999977
+      ],
+      "observed": [
+        44.86749999999999,
+        43.295,
+        43.992,
+        80.37529999999977
+      ],
+      "pass": true
+    },
+    "export:07a_confusion.csv": {
+      "expected": [
+        [
+          91101,
+          253
+        ],
+        [
+          2184,
+          1098
+        ]
+      ],
+      "observed": [
+        [
+          91101,
+          253
+        ],
+        [
+          2184,
+          1098
+        ]
+      ],
+      "pass": true
+    },
+    "export:07b_coverage.csv": {
+      "expected": [
+        0.9426626091906211,
+        0.9393662400975015
+      ],
+      "observed": [
+        0.9426626091906212,
+        0.9393662400975016
+      ],
+      "pass": true
+    },
+    "export:07c_decisions.csv": {
+      "expected": [
+        [
+          41719,
+          127
+        ],
+        [
+          49587,
+          2582
+        ],
+        [
+          48,
+          573
+        ]
+      ],
+      "observed": [
+        [
+          41719,
+          127
+        ],
+        [
+          49587,
+          2582
+        ],
+        [
+          48,
+          573
+        ]
+      ],
+      "pass": true
+    }
+  },
+  "all_numeric_checks_pass": true,
+  "expanded_best": {
+    "low": 0.003,
+    "high": 1.0,
+    "cost": 15498.864000027126,
+    "shape": [
+      301,
+      142
+    ]
+  },
+  "visual_metadata": [
+    {
+      "file": "01_du_lieu_goc.png",
+      "pixels": [
+        4461,
+        2078
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 1070.64,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 3.8125698309231186,
+      "preview": "visual\\thesis_evidence_verified_01_du_lieu_goc.png"
+    },
+    {
+      "file": "02_phan_bo_nhan.png",
+      "pixels": [
+        2685,
+        1430
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 644.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 6.334403730259975,
+      "preview": "visual\\thesis_evidence_verified_02_phan_bo_nhan.png"
+    },
+    {
+      "file": "03_chia_tap.png",
+      "pixels": [
+        3472,
+        1175
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 833.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 4.897875886464517,
+      "preview": "visual\\thesis_evidence_verified_03_chia_tap.png"
+    },
+    {
+      "file": "04_features_reviewed.png",
+      "pixels": [
+        4284,
+        1230
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 1028.16,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 4.411213304219325,
+      "preview": "visual\\thesis_evidence_verified_04_features_reviewed.png"
+    },
+    {
+      "file": "04_sau_tien_xu_ly.png",
+      "pixels": [
+        4260,
+        1227
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 1022.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 3.992458689142731,
+      "preview": "visual\\thesis_evidence_verified_04_sau_tien_xu_ly.png"
+    },
+    {
+      "file": "05_phan_vi_hieu_chuan.png",
+      "pixels": [
+        4457,
+        1546
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 1069.767635,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 3.8156788728979714,
+      "preview": "visual\\thesis_evidence_verified_05_phan_vi_hieu_chuan.png"
+    },
+    {
+      "file": "06_luoi_mo_rong.png",
+      "pixels": [
+        4460,
+        1632
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 1070.308125,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 3.8137520106927414,
+      "preview": "visual\\thesis_evidence_verified_06_luoi_mo_rong.png"
+    },
+    {
+      "file": "07_ket_qua_cuoi.png",
+      "pixels": [
+        4460,
+        2371
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 1070.64,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 3.8125698309231186,
+      "preview": "visual\\thesis_evidence_verified_07_ket_qua_cuoi.png"
+    },
+    {
+      "file": "07a_confusion.png",
+      "pixels": [
+        3210,
+        1125
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 770.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 5.298403120170727,
+      "preview": "visual\\thesis_evidence_verified_07a_confusion.png"
+    },
+    {
+      "file": "07b_coverage.png",
+      "pixels": [
+        3210,
+        1122
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 770.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 5.298403120170727,
+      "preview": "visual\\thesis_evidence_verified_07b_coverage.png"
+    },
+    {
+      "file": "07c_decisions.png",
+      "pixels": [
+        3210,
+        1123
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 770.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 5.298403120170727,
+      "preview": "visual\\thesis_evidence_verified_07c_decisions.png"
+    },
+    {
+      "file": "07d_latency.png",
+      "pixels": [
+        3210,
+        1123
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 770.4,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 5.298403120170727,
+      "preview": "visual\\thesis_evidence_verified_07d_latency.png"
+    },
+    {
+      "file": "rerendered\\7b.png",
+      "pixels": [
+        3870,
+        1467
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "svg_width_pt": 928.8,
+      "at_160mm_width_px": 605,
+      "smallest_font_pt_at_160mm": 4.883110541414882,
+      "preview": "visual\\rerendered_7b.png"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "python": "3.10.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "packages": {
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
+    "polars": "2.0.0",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.10.9",
+    "fastapi": "0.162.0"
+  },
+  "git_commit": "2ac46b7766f967da3e36e2b42159de4047343fc4",
+  "git_status": " M .gitignore\n M docs/huong_dan_demo_thanh_toan.md\n M docs/stage4_acceptance_criteria.md\n M pyproject.toml\n M report/chapters/03_methodology.typ\n M report/thesis.pdf\n M scripts/build_sandbox_catalog.py\n M src/adapter/sandbox_catalog.py\n M src/entrypoint/api/app.py\n M src/entrypoint/api/schemas.py\n M src/entrypoint/static/batch.js\n M src/entrypoint/static/charts.js\n M src/entrypoint/static/detail.js\n M src/entrypoint/static/sandbox-transactions.csv\n M src/entrypoint/templates/dashboard.html\n M src/entrypoint/templates/evidence.html\n M src/entrypoint/templates/transaction-detail.html\n M src/usecase/tree_trace.py\n M src/usecase/triage_service.py\n M tests/test_stage4_dashboard.py\n M uv.lock\n?? Microsoft/\n?? reports/figures/proof_01_raw_dataset.png\n?? reports/figures/proof_02_label_distribution.png\n?? reports/figures/proof_03_time_splits.png\n?? reports/figures/proof_04_preprocessed_features.png\n?? reports/figures/proof_05_calib_probability_quantiles.png\n?? reports/figures/proof_06_expanded_grid_search.png\n?? reports/figures/proof_07_final_evaluation_dashboard.png\n?? reports/thesis_evidence_verified/\n?? scripts/check_analytics_portal.cjs\n?? scripts/render_thesis_evidence.py\n?? scripts/render_verified_evidence_figure.py\n?? scripts/verify_thesis_evidence.py\n?? src/adapter/analytics_store.py\n?? src/entrypoint/api/analytics.py\n?? src/entrypoint/static/analytics-report.js\n?? src/entrypoint/static/analytics.css\n?? src/entrypoint/static/analytics.js\n?? src/entrypoint/templates/analytics-report.html\n?? src/entrypoint/templates/analytics.html\n?? tests/conftest.py\n?? tests/test_analytics_portal.py\n",
+  "command": "uv run --locked python scripts/verify_thesis_evidence.py"
+}

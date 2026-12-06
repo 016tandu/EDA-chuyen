@@ -1,0 +1,42 @@
+{
+  "t_approve": 0.003,
+  "t_block": 1.0,
+  "cost": 15498.864000000001,
+  "on_boundary": true,
+  "q0": 0.05451282717588382,
+  "q1": 0.992580767571713,
+  "splits": [
+    {
+      "Tập": "Huấn luyện",
+      "Khoảng thời gian": "Day < 120",
+      "Giao dịch": 410601,
+      "Gian lận": 14419,
+      "Gian lận (%)": 3.5116816568883173
+    },
+    {
+      "Tập": "Hiệu chuẩn",
+      "Khoảng thời gian": "120 ≤ Day < 150",
+      "Giao dịch": 85303,
+      "Gian lận": 2962,
+      "Gian lận (%)": 3.4723280541129853
+    },
+    {
+      "Tập": "Kiểm thử OOT",
+      "Khoảng thời gian": "Day ≥ 150",
+      "Giao dịch": 94636,
+      "Gian lận": 3282,
+      "Gian lận (%)": 3.468024853121434
+    }
+  ],
+  "original_grid": [
+    0.005,
+    0.9,
+    19334.379
+  ],
+  "expanded_original_function": [
+    0.003,
+    1.0,
+    15498.864000000001
+  ],
+  "otp_2_percent": "BLOCKED: no source specifies whether 2% denotes escape, failure, abandonment or workload."
+}

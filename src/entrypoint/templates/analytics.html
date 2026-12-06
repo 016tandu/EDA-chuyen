@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phân tích giao dịch · Payment Shield</title>
+  <link rel="stylesheet" href="/assets/payment/analytics.css">
+  <link rel="stylesheet" href="/assets/payment/portal-shell.css">
+  <script defer src="/assets/payment/vendor/d3-7.9.0.min.js"></script>
+  <script defer src="/assets/payment/analytics.js"></script>
+  <script defer src="/assets/payment/portal-shell.js"></script>
+</head>
+<body class="portal-page">__PORTAL_NAVIGATION__
+<main id="main-content" tabindex="-1" class="analytics-workspace">
+  <div class="page-heading">
+    <div><h1 id="heading">Tổng quan giao dịch</h1><p id="data-scope" class="data-scope"></p></div>
+    <a class="action-link" href="/dashboard#theo-lo">Tạo lô mô phỏng</a>
+  </div>
+  <div class="update-toolbar">
+    <p id="updated" role="status">Đang tải dữ liệu…</p>
+    <div><button id="refresh-now" type="button">Làm mới</button><button id="pause-updates" type="button" aria-pressed="false">Tạm dừng tự cập nhật</button></div>
+  </div>
+  <div id="refresh-error" class="error-notice" role="alert" hidden><span id="error-message"></span><button id="retry" type="button">Thử lại</button></div>
+  <form id="filters">
+    <div class="filter-primary">
+      <label>Nguồn dữ liệu<select name="source"><option value="">Tất cả nguồn</option><option value="sandbox">Sandbox IEEE-CIS</option><option value="manual">Mô phỏng thủ công</option><option value="checkout">Trang thanh toán</option></select></label>
+      <label>Từ ngày UTC<input type="date" name="start"></label>
+      <label>Đến ngày UTC<input type="date" name="end"></label>
+      <button class="primary">Áp dụng bộ lọc</button><a id="clear" href="/analytics">Xóa lọc</a>
+    </div>
+    <fieldset id="monitor-filters" hidden>
+      <label>Tìm mã giao dịch<input name="query" inputmode="numeric" pattern="[0-9]*" maxlength="16" placeholder="Nhập phần đầu mã giao dịch"></label>
+      <label>Quyết định<select name="decision"><option value="">Tất cả quyết định</option><option value="APPROVE">Duyệt</option><option value="STEP_UP_2FA">Yêu cầu OTP</option><option value="REJECT">Tất cả bị chặn</option><option value="BLOCK">Chặn bởi mô hình</option><option value="RULE_BLOCK">Chặn bởi luật</option></select></label>
+      <label>Trạng thái hiện tại<select name="payment_status"><option value="">Tất cả trạng thái</option><option value="PENDING_OTP">Chờ xác thực OTP</option><option value="AUTHORIZED">Đã xác thực</option><option value="APPROVE">Đã duyệt</option><option value="BLOCK">Chặn bởi mô hình</option><option value="RULE_BLOCK">Chặn bởi luật</option></select></label>
+    </fieldset>
+    <details id="advanced-filters">
+      <summary>Bộ lọc nâng cao <span id="advanced-count"></span></summary>
+      <div class="filter-advanced">
+        <label>Mã lô<input name="batch_id" placeholder="UUID của lô mô phỏng"></label>
+        <label>Thiết bị<select name="device"><option value="">Tất cả thiết bị</option><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select></label>
+        <label>Điểm từ 0 đến 1<input name="min_score" type="number" min="0" max="1" step="any" placeholder="0"></label>
+        <label>Điểm đến 0 đến 1<input name="max_score" type="number" min="0" max="1" step="any" placeholder="1"></label>
+        <label>Sắp xếp<select name="order"><option value="recent">Mới nhất</option><option value="risk">Rủi ro cao nhất</option><option value="amount">Giá trị lớn nhất</option></select></label>
+      </div>
+    </details>
+    <p id="filter-validation" class="filter-validation" role="alert" hidden></p>
+  </form>
+  <div id="loading-state" class="loading-state" role="status"><span>Đang đọc dữ liệu giao dịch</span><div aria-hidden="true"><i></i><i></i><i></i></div></div>
+  <div id="results" aria-busy="true" hidden>
+    <section id="overview" hidden>
+      <div id="metrics"></div>
+      <div id="attention" class="attention-row" hidden><p id="attention-text"></p><a id="attention-link">Xem giao dịch đang chờ →</a></div>
+      <div class="plots overview-primary">
+        <section class="surface">
+          <div class="chart-heading"><h2>Hoạt động giao dịch</h2><div class="chart-legend"><span class="legend-total">Tổng giao dịch</span><span class="legend-blocked">Bị chặn</span></div></div>
+          <p class="chart-subtitle">Số giao dịch theo ngày UTC trong phạm vi đã chọn</p>
+          <div id="trend"></div>
+        </section>
+        <section class="surface"><h2>Phân bố quyết định</h2><p class="chart-subtitle">Bấm một nhóm để xem danh sách</p><div id="distribution"></div></section>
+      </div>
+      <div class="plots overview-secondary">
+        <section class="surface"><h2>Phân bố điểm rủi ro</h2><p id="scored" class="chart-subtitle"></p><div id="hist"></div></section>
+        <section class="surface"><h2>Hoạt động OTP và chặn theo giờ</h2><p class="chart-subtitle">Tổng hợp các ngày đã chọn · múi giờ UTC</p><div id="hours"></div></section>
+      </div>
+    </section>
+    <section class="surface transaction-list">
+      <div class="section-title"><div><h2 id="list-title">Giao dịch gần nhất</h2><p class="chart-subtitle">Chọn mã để xem quyết định và bằng chứng mô hình</p></div><a id="csv" class="export-link">Xuất CSV</a></div>
+      <p id="table-scroll-hint" class="table-scroll-hint">Vuốt ngang bảng để xem điểm, quyết định và trạng thái.</p>
+      <div class="tablewrap" role="region" aria-label="Bảng giao dịch có thể cuộn ngang" aria-describedby="table-scroll-hint" tabindex="0">
+        <table><thead><tr><th>Mã giao dịch</th><th>Thời điểm địa phương</th><th>Giá trị USD</th><th>Điểm rủi ro</th><th>Quyết định ban đầu</th><th>Trạng thái hiện tại</th><th>Xử lý</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <div id="empty" class="empty-state" hidden><strong>Chưa có giao dịch trong phạm vi này</strong><p>Thử đổi bộ lọc hoặc tạo một lô mô phỏng để xem kết quả.</p><a href="/dashboard#theo-lo">Tạo giao dịch mô phỏng →</a></div>
+      <div class="page"><span id="range"></span><div class="pagination-buttons"><button id="prev" hidden>Trang trước</button><button id="next" hidden>Trang sau</button><a id="all" href="/analytics/transactions">Xem toàn bộ giao dịch →</a></div></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

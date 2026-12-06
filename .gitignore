@@ -12,6 +12,7 @@ __pycache__/
 data/raw/
 data/processed/
 data/stateful/
+data/analytics/
 *.csv
 !src/entrypoint/static/sandbox-transactions.csv
 *.parquet

@@ -1,0 +1,882 @@
+{
+  "audit_date": "2026-12-03T17:43:16.156188+07:00",
+  "overall_status": "NEEDS_REVISION",
+  "scientific_reproduction_status": "PASS",
+  "protected_input_files_checked": 64,
+  "protected_input_changes": [],
+  "blind_results_recorded_before_delivery_read": true,
+  "evidence": [
+    {
+      "id": "1",
+      "files": [
+        "01_du_lieu_goc.png",
+        "01_du_lieu_goc.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "2",
+      "files": [
+        "02_phan_bo_nhan.png",
+        "02_phan_bo_nhan.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "PASS",
+      "status": "PASS",
+      "finding_ids": [],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "3",
+      "files": [
+        "03_chia_tap.png",
+        "03_chia_tap.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "4",
+      "files": [
+        "04_features_reviewed.png",
+        "04_features_reviewed.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "5",
+      "files": [
+        "05_phan_vi_hieu_chuan.png",
+        "05_phan_vi_hieu_chuan.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "6",
+      "files": [
+        "06_luoi_mo_rong.png",
+        "06_luoi_mo_rong.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "7a",
+      "files": [
+        "07a_confusion.png",
+        "07a_confusion.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "7b",
+      "files": [
+        "07b_coverage.png",
+        "07b_coverage.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "7c",
+      "files": [
+        "07c_decisions.png",
+        "07c_decisions.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    },
+    {
+      "id": "7d",
+      "files": [
+        "07d_latency.png",
+        "07d_latency.svg"
+      ],
+      "numeric_status": "PASS",
+      "visual_status": "NEEDS_REVISION",
+      "status": "NEEDS_REVISION",
+      "finding_ids": [
+        "A1"
+      ],
+      "scope": "local dataset and saved model; visualization at 160 mm portrait text width"
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1",
+      "category": "A",
+      "severity": "medium",
+      "status": "NEEDS_REVISION",
+      "description": "Text becomes too small at 160 mm thesis text width",
+      "expected": "Critical values, labels and caveats legible at intended page size without zoom",
+      "observed": "Smallest text 3.81–5.30 pt; table cells about 4.24–5.89 pt. Original figure 4 also has touching headers, already superseded by reviewed version.",
+      "evidence": [
+        "COMPARISON_RESULTS.json:visual_metadata",
+        "SVG_RENDER_RESULTS.json",
+        "visual/"
+      ],
+      "source_locations": [
+        "reports/thesis_evidence_verified/reproduce_all.py:31",
+        "reports/thesis_evidence_verified/reproduce_all.py:43",
+        "reports/thesis_evidence_verified/reproduce_all.py:78",
+        "reports/thesis_evidence_verified/reproduce_all.py:133",
+        "reports/thesis_evidence_verified/reproduce_all.py:178",
+        "reports/thesis_evidence_verified/reproduce_all.py:244",
+        "reports/thesis_evidence_verified/audit_exports.py:42",
+        "report/template.typ:34"
+      ],
+      "remedy": "Revise figure layout/fonts at final physical width, or provide an explicit larger placement. Keep data and research logic unchanged; verify at 100% final PDF size."
+    }
+  ],
+  "method_limitations": [
+    {
+      "id": "B1",
+      "description": "Global group aggregation before temporal split and reuse of calibration for early stopping",
+      "attributed_to_evidence_agent": false
+    },
+    {
+      "id": "B2",
+      "description": "np.quantile default linear interpolation reproduces source, not an independently established exact finite-sample guarantee",
+      "attributed_to_evidence_agent": false
+    },
+    {
+      "id": "B3",
+      "description": "OTP success is assumed for modeled costs; routing is not observed prevention",
+      "attributed_to_evidence_agent": false
+    },
+    {
+      "id": "B4",
+      "description": "Sequential single-source TestClient measurement cannot establish production or mixed-load SLA",
+      "attributed_to_evidence_agent": false
+    }
+  ],
+  "unverified": [
+    {
+      "item": "OTP 2% sensitivity",
+      "reason": "No defined event/conditional probability/cost; prior report explicitly withheld result."
+    },
+    {
+      "item": "Historical Stage 3 raw latency and SLA",
+      "reason": "Saved aggregate was traced; historical timing not recreated by a different route/workload."
+    },
+    {
+      "item": "Final placement in thesis PDF",
+      "reason": "Typst chapters do not reference these evidence images; 160 mm comes from current page template, not an observed insertion."
+    },
+    {
+      "item": "Exact retraining provenance and external authenticity of local CSV",
+      "reason": "Audited local files and saved model; no retraining or external download."
+    }
+  ],
+  "independent_results": {
+    "labels": {
+      "1": 20663,
+      "0": 569877
+    },
+    "splits": {
+      "train": {
+        "n": 410601,
+        "fraud": 14419,
+        "day_min": 1.0,
+        "day_max": 119.99975694444444
+      },
+      "calib": {
+        "n": 85303,
+        "fraud": 2962,
+        "day_min": 120.00013888888888,
+        "day_max": 149.9997222222222
+      },
+      "test": {
+        "n": 94636,
+        "fraud": 3282,
+        "day_min": 150.0,
+        "day_max": 182.99920138888888
+      }
+    },
+    "conformal": {
+      "0": {
+        "n": 82341,
+        "rank": 78225,
+        "level": 0.9500127518490181,
+        "q_linear": 0.05451282717588382,
+        "q_order_statistic": 0.05451278755477775,
+        "score_min": 0.00010406990032078998,
+        "score_max": 0.996529938348453
+      },
+      "1": {
+        "n": 2962,
+        "rank": 2815,
+        "level": 0.9503713706954761,
+        "q_linear": 0.992580767571713,
+        "q_order_statistic": 0.9925799374465338,
+        "score_min": 0.001832500989100816,
+        "score_max": 0.999178723742678
+      }
+    },
+    "grid_original": {
+      "t_low": 0.005,
+      "t_high": 0.9,
+      "cost": 19334.379
+    },
+    "evaluation": {
+      "confusion_matrix": [
+        [
+          91101,
+          253
+        ],
+        [
+          2184,
+          1098
+        ]
+      ],
+      "roc_auc": 0.9108085899030012,
+      "pr_auc": 0.5454061349755985,
+      "brier": 0.022004239792736413,
+      "baseline_cost": 392641.779,
+      "triage_cost": 21456.571,
+      "decisions": {
+        "0": 41846,
+        "1": 52169,
+        "2": 621
+      },
+      "by_class": {
+        "0": [
+          41719,
+          49587,
+          48
+        ],
+        "1": [
+          127,
+          2582,
+          573
+        ]
+      },
+      "coverage_legit": 0.9426626091906211,
+      "coverage_fraud": 0.9393662400975015
+    },
+    "latency": {
+      "scope": "warm model.predict only; complete row; num_threads=1; no HTTP/preparation/SHAP",
+      "n": 200,
+      "p50": 9.962449999875389,
+      "p95": 13.551255000129453,
+      "p99": 17.705379000799237
+    }
+  },
+  "comparison": {
+    "checks": {
+      "hash:data/raw/train_transaction.csv": {
+        "expected": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+        "observed": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+        "pass": true
+      },
+      "hash:data/raw/train_identity.csv": {
+        "expected": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c",
+        "observed": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c",
+        "pass": true
+      },
+      "hash:data/processed/train_transaction.parquet": {
+        "expected": "b841d453d78cf6eef93a0f321374aa8128d2059fa25a84a555d6d8c48754f6a2",
+        "observed": "b841d453d78cf6eef93a0f321374aa8128d2059fa25a84a555d6d8c48754f6a2",
+        "pass": true
+      },
+      "hash:data/processed/train_identity.parquet": {
+        "expected": "1a4f6d24b7f766ba5fa7904c3e6895e287099d6f4ce450110349b48dd1d099ad",
+        "observed": "1a4f6d24b7f766ba5fa7904c3e6895e287099d6f4ce450110349b48dd1d099ad",
+        "pass": true
+      },
+      "hash:models/baseline_lightgbm/model.joblib": {
+        "expected": "2ba7e6dea6954f4b03194bd1993cd566bf0a53414549624acf2565a5c9303a0a",
+        "observed": "2ba7e6dea6954f4b03194bd1993cd566bf0a53414549624acf2565a5c9303a0a",
+        "pass": true
+      },
+      "hash:models/baseline_lightgbm/metadata.json": {
+        "expected": "12599006ab6ad51125f8ed95a85eb37240c6e232f815d625cb42408895441dd2",
+        "observed": "12599006ab6ad51125f8ed95a85eb37240c6e232f815d625cb42408895441dd2",
+        "pass": true
+      },
+      "hash:models/conformal_artifacts.json": {
+        "expected": "dbec651c90f6f47572287b5857dbbdac2526d8cc576aa9ec270274ff810a7035",
+        "observed": "dbec651c90f6f47572287b5857dbbdac2526d8cc576aa9ec270274ff810a7035",
+        "pass": true
+      },
+      "hash:src/usecase/feature_engineering.py": {
+        "expected": "ace87e7a5fa0ab26fbe2bda98fcfecf4caa00ef5d7d92349717d8a766d5e3c87",
+        "observed": "ace87e7a5fa0ab26fbe2bda98fcfecf4caa00ef5d7d92349717d8a766d5e3c87",
+        "pass": true
+      },
+      "hash:src/usecase/conformal_engine.py": {
+        "expected": "e6a69a443e94eb44d273ce1279f639413dd3b6e1f886eb84e88fc0b2465335b7",
+        "observed": "e6a69a443e94eb44d273ce1279f639413dd3b6e1f886eb84e88fc0b2465335b7",
+        "pass": true
+      },
+      "hash:src/domain/cost_matrix.py": {
+        "expected": "bef4ac50fdca41042aba49847276336dda944ae7b0e2bb30ae2dfe6ae70c5eec",
+        "observed": "bef4ac50fdca41042aba49847276336dda944ae7b0e2bb30ae2dfe6ae70c5eec",
+        "pass": true
+      },
+      "hash:reports/metrics_baseline.json": {
+        "expected": "869d7d0555873a088fe7415be949a3316f6d1d5214b4d781cbe95e1b2779de89",
+        "observed": "869d7d0555873a088fe7415be949a3316f6d1d5214b4d781cbe95e1b2779de89",
+        "pass": true
+      },
+      "hash:reports/metrics_conformal.json": {
+        "expected": "90f7ad8d9082b4fabb6f9d4512160083fe769ad07742557774adf6e16b987b6a",
+        "observed": "90f7ad8d9082b4fabb6f9d4512160083fe769ad07742557774adf6e16b987b6a",
+        "pass": true
+      },
+      "hash:test_script_log/stage3_summary.json": {
+        "expected": "0cf5083f1920f5affd259f5b624e8bd60211ad232c6cf7587cf1088259dc5d33",
+        "observed": "0cf5083f1920f5affd259f5b624e8bd60211ad232c6cf7587cf1088259dc5d33",
+        "pass": true
+      },
+      "hash:report/chapters/03_methodology.typ": {
+        "expected": "03faa958fb63b675ed8634a121400f3b927a55b14af5e607e2ac244d8aadf5e7",
+        "observed": "03faa958fb63b675ed8634a121400f3b927a55b14af5e607e2ac244d8aadf5e7",
+        "pass": true
+      },
+      "hash:src/usecase/baseline_model.py": {
+        "expected": "2c701af847901bd8fbf1bd706c8b0cf8ed06fb540966265261f96e7ba8b28d3b",
+        "observed": "2c701af847901bd8fbf1bd706c8b0cf8ed06fb540966265261f96e7ba8b28d3b",
+        "pass": true
+      },
+      "hash:scripts/verify_thesis_evidence.py": {
+        "expected": "f89bac20552565efa2f1b45c305fb0c6a7f3544099e80b2bbc248e210296ca5c",
+        "observed": "f89bac20552565efa2f1b45c305fb0c6a7f3544099e80b2bbc248e210296ca5c",
+        "pass": true
+      },
+      "raw_head:transaction": {
+        "expected": "all cells within 1e-12",
+        "observed": "all cells within 1e-12",
+        "pass": true
+      },
+      "raw_head:identity": {
+        "expected": "all cells within 1e-12",
+        "observed": "all cells within 1e-12",
+        "pass": true
+      },
+      "labels": {
+        "expected": {
+          "1": 20663,
+          "0": 569877
+        },
+        "observed": {
+          "0": 569877,
+          "1": 20663
+        },
+        "pass": true
+      },
+      "splits": {
+        "expected": [
+          410601,
+          85303,
+          94636
+        ],
+        "observed": [
+          410601,
+          85303,
+          94636
+        ],
+        "pass": true
+      },
+      "features_head": {
+        "expected": "5 x 440 cells reconstructed independently",
+        "observed": "match",
+        "pass": true
+      },
+      "feature_names": {
+        "expected": 440,
+        "observed": 440,
+        "pass": true
+      },
+      "prediction:calib": {
+        "expected": 0,
+        "observed": 1.1102230246251565e-16,
+        "pass": true
+      },
+      "label:calib": {
+        "expected": 0,
+        "observed": 0,
+        "pass": true
+      },
+      "nonconformity": {
+        "expected": 0,
+        "observed": 1.1102230246251565e-16,
+        "pass": true
+      },
+      "amount": {
+        "expected": 0,
+        "observed": 0.0,
+        "pass": true
+      },
+      "prediction:test": {
+        "expected": 0,
+        "observed": 1.1102230246251565e-16,
+        "pass": true
+      },
+      "label:test": {
+        "expected": 0,
+        "observed": 0,
+        "pass": true
+      },
+      "test_decisions": {
+        "expected": 0,
+        "observed": 0,
+        "pass": true
+      },
+      "grid_every_cell": {
+        "expected": 0,
+        "observed": 2.994784153997898e-08,
+        "pass": true
+      },
+      "expanded_minimum": {
+        "expected": [
+          0.003,
+          1.0,
+          15498.864
+        ],
+        "observed": {
+          "low": 0.003,
+          "high": 1.0,
+          "cost": 15498.864000027126,
+          "shape": [
+            301,
+            142
+          ]
+        },
+        "pass": true
+      },
+      "latency_aggregation:wall_ms": {
+        "expected": [
+          197.6115299998734,
+          184.3318499995803,
+          257.6062100000854,
+          275.9933250004906
+        ],
+        "observed": [
+          197.6115299998734,
+          184.3318499995803,
+          257.6062100000854,
+          275.99332500049053
+        ],
+        "pass": true
+      },
+      "latency_aggregation:core_ms": {
+        "expected": [
+          44.86749999999999,
+          43.295,
+          43.992000000000004,
+          80.37529999999977
+        ],
+        "observed": [
+          44.86749999999999,
+          43.295,
+          43.992,
+          80.37529999999977
+        ],
+        "pass": true
+      },
+      "export:07a_confusion.csv": {
+        "expected": [
+          [
+            91101,
+            253
+          ],
+          [
+            2184,
+            1098
+          ]
+        ],
+        "observed": [
+          [
+            91101,
+            253
+          ],
+          [
+            2184,
+            1098
+          ]
+        ],
+        "pass": true
+      },
+      "export:07b_coverage.csv": {
+        "expected": [
+          0.9426626091906211,
+          0.9393662400975015
+        ],
+        "observed": [
+          0.9426626091906212,
+          0.9393662400975016
+        ],
+        "pass": true
+      },
+      "export:07c_decisions.csv": {
+        "expected": [
+          [
+            41719,
+            127
+          ],
+          [
+            49587,
+            2582
+          ],
+          [
+            48,
+            573
+          ]
+        ],
+        "observed": [
+          [
+            41719,
+            127
+          ],
+          [
+            49587,
+            2582
+          ],
+          [
+            48,
+            573
+          ]
+        ],
+        "pass": true
+      }
+    },
+    "all_numeric_checks_pass": true,
+    "expanded_best": {
+      "low": 0.003,
+      "high": 1.0,
+      "cost": 15498.864000027126,
+      "shape": [
+        301,
+        142
+      ]
+    },
+    "visual_metadata": [
+      {
+        "file": "01_du_lieu_goc.png",
+        "pixels": [
+          4461,
+          2078
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 1070.64,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 3.8125698309231186,
+        "preview": "visual\\thesis_evidence_verified_01_du_lieu_goc.png"
+      },
+      {
+        "file": "02_phan_bo_nhan.png",
+        "pixels": [
+          2685,
+          1430
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 644.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 6.334403730259975,
+        "preview": "visual\\thesis_evidence_verified_02_phan_bo_nhan.png"
+      },
+      {
+        "file": "03_chia_tap.png",
+        "pixels": [
+          3472,
+          1175
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 833.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 4.897875886464517,
+        "preview": "visual\\thesis_evidence_verified_03_chia_tap.png"
+      },
+      {
+        "file": "04_features_reviewed.png",
+        "pixels": [
+          4284,
+          1230
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 1028.16,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 4.411213304219325,
+        "preview": "visual\\thesis_evidence_verified_04_features_reviewed.png"
+      },
+      {
+        "file": "04_sau_tien_xu_ly.png",
+        "pixels": [
+          4260,
+          1227
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 1022.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 3.992458689142731,
+        "preview": "visual\\thesis_evidence_verified_04_sau_tien_xu_ly.png"
+      },
+      {
+        "file": "05_phan_vi_hieu_chuan.png",
+        "pixels": [
+          4457,
+          1546
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 1069.767635,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 3.8156788728979714,
+        "preview": "visual\\thesis_evidence_verified_05_phan_vi_hieu_chuan.png"
+      },
+      {
+        "file": "06_luoi_mo_rong.png",
+        "pixels": [
+          4460,
+          1632
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 1070.308125,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 3.8137520106927414,
+        "preview": "visual\\thesis_evidence_verified_06_luoi_mo_rong.png"
+      },
+      {
+        "file": "07_ket_qua_cuoi.png",
+        "pixels": [
+          4460,
+          2371
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 1070.64,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 3.8125698309231186,
+        "preview": "visual\\thesis_evidence_verified_07_ket_qua_cuoi.png"
+      },
+      {
+        "file": "07a_confusion.png",
+        "pixels": [
+          3210,
+          1125
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 770.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 5.298403120170727,
+        "preview": "visual\\thesis_evidence_verified_07a_confusion.png"
+      },
+      {
+        "file": "07b_coverage.png",
+        "pixels": [
+          3210,
+          1122
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 770.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 5.298403120170727,
+        "preview": "visual\\thesis_evidence_verified_07b_coverage.png"
+      },
+      {
+        "file": "07c_decisions.png",
+        "pixels": [
+          3210,
+          1123
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 770.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 5.298403120170727,
+        "preview": "visual\\thesis_evidence_verified_07c_decisions.png"
+      },
+      {
+        "file": "07d_latency.png",
+        "pixels": [
+          3210,
+          1123
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 770.4,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 5.298403120170727,
+        "preview": "visual\\thesis_evidence_verified_07d_latency.png"
+      },
+      {
+        "file": "rerendered\\7b.png",
+        "pixels": [
+          3870,
+          1467
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "svg_width_pt": 928.8,
+        "at_160mm_width_px": 605,
+        "smallest_font_pt_at_160mm": 4.883110541414882,
+        "preview": "visual\\rerendered_7b.png"
+      }
+    ]
+  },
+  "vector_geometry": {
+    "histograms": [
+      {
+        "label": 0,
+        "bins": 80,
+        "svg_log_height_residual_pt": 5.126375413055939e-07,
+        "pass": true
+      },
+      {
+        "label": 1,
+        "bins": 80,
+        "svg_log_height_residual_pt": 5.054600364928774e-07,
+        "pass": true
+      },
+      {
+        "label": "fraud score 1-p",
+        "bins": 70,
+        "svg_linear_height_residual_pt": 4.958257591169968e-07,
+        "pass": true
+      }
+    ],
+    "probability_threshold_svg_error_pt": [
+      2.3223859102472488e-07,
+      5.202889781230624e-07,
+      4.427690782904392e-07
+    ],
+    "threshold_pass": true,
+    "heatmap_cells": 42742,
+    "heatmap_color_mismatches": 0,
+    "heatmap_pass": true,
+    "minimum_marker": {
+      "cell": [
+        6,
+        141
+      ],
+      "thresholds": [
+        0.003,
+        1.0
+      ],
+      "svg_xy": [
+        450.907218,
+        304.634102
+      ],
+      "cell_center": [
+        450.9072185,
+        304.6341025
+      ],
+      "error_pt": 4.999999987376214e-07,
+      "pass": true
+    }
+  },
+  "api_latency": {
+    "wall_ms": {
+      "mean": 211.45470500014198,
+      "p50": 198.47419999859994,
+      "p90": 252.88903999935428,
+      "p99": 306.98880400206684
+    },
+    "core_ms": {
+      "mean": 51.696,
+      "p50": 44.34,
+      "p90": 61.80500000000006,
+      "p99": 119.23019999999997
+    },
+    "n": 60,
+    "source_id": 3482916,
+    "scope": "FastAPI TestClient; simulation/triage; SHAP and persistence; sequential, 5 warmup, spacing 2.1s; no network"
+  },
+  "visual_inspection": {
+    "png_files_viewed": 13,
+    "svg_files_rendered_and_viewed": 13,
+    "additional_jpg_contact_sheets_viewed": 2,
+    "width_mm": 160,
+    "preview_width_css_px": 605,
+    "physical_print_inspected": false
+  },
+  "optional_improvements": [
+    {
+      "category": "C",
+      "description": "Let re-render commands retain original figure 6 minimum marker and log scale, and reviewed figure 4 column selection."
+    },
+    {
+      "category": "C",
+      "description": "Use table captions or native thesis tables to reduce image whitespace and improve text size."
+    }
+  ]
+}

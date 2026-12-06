@@ -75,6 +75,7 @@ class SimulatedPaymentRequest(BaseModel):
 
 
 class BankReference(BaseModel):
+    batch_id: Optional[UUID] = None
     iban: Optional[str] = Field(None, max_length=48)
     bic: Optional[str] = Field(None, max_length=11)
 

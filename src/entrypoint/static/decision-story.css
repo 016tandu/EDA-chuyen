@@ -1,0 +1,22 @@
+.complete-tree { background: #fff; color: #203d32; margin: 0; }
+.tree-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.tree-tools button { font-size: .8rem; }
+.complete-tree-frame { width: 100%; background: #fff; border: 1px solid #d5e1da; border-radius: 8px; overflow: hidden; }
+.decision-charts svg.tree-path.complete-tree-svg,
+.portal-page #detail-tree svg.tree-path.complete-tree-svg {
+  display: block; width: 100%; height: auto; max-width: none; max-height: none;
+  padding: 0; margin: 0; border: none; border-radius: 0; background: #fff;
+  cursor: grab; touch-action: pan-y;
+}
+.complete-tree-svg:active { cursor: grabbing; }
+.complete-tree figcaption { padding-top: 8px; }
+.tree-image-note { color: #53665e; font-size: .8rem; line-height: 1.6; }
+.complete-tree:fullscreen {
+  padding: 20px; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: auto;
+}
+.complete-tree:fullscreen .complete-tree-frame { flex: 1; min-height: 0; }
+.complete-tree:fullscreen svg.tree-path.complete-tree-svg { height: 100% !important; width: 100%; }
+@media(max-width:600px) {
+  .tree-tools { gap: 6px; }
+  .tree-tools button { font-size: .75rem; padding-inline: .6rem; }
+}

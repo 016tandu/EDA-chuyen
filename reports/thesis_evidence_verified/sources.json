@@ -1,0 +1,42 @@
+{
+  "data/raw/train_transaction.csv": {
+    "bytes": 683351067,
+    "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+  },
+  "data/raw/train_identity.csv": {
+    "bytes": 26529680,
+    "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+  },
+  "data/processed/train_transaction.parquet": {
+    "bytes": 72967181,
+    "sha256": "b841d453d78cf6eef93a0f321374aa8128d2059fa25a84a555d6d8c48754f6a2"
+  },
+  "data/processed/train_identity.parquet": {
+    "bytes": 2563454,
+    "sha256": "1a4f6d24b7f766ba5fa7904c3e6895e287099d6f4ce450110349b48dd1d099ad"
+  },
+  "models/baseline_lightgbm/model.joblib": {
+    "bytes": 2654735,
+    "sha256": "2ba7e6dea6954f4b03194bd1993cd566bf0a53414549624acf2565a5c9303a0a"
+  },
+  "models/baseline_lightgbm/metadata.json": {
+    "bytes": 6765,
+    "sha256": "12599006ab6ad51125f8ed95a85eb37240c6e232f815d625cb42408895441dd2"
+  },
+  "models/conformal_artifacts.json": {
+    "bytes": 471,
+    "sha256": "dbec651c90f6f47572287b5857dbbdac2526d8cc576aa9ec270274ff810a7035"
+  },
+  "src/usecase/feature_engineering.py": {
+    "bytes": 4406,
+    "sha256": "ace87e7a5fa0ab26fbe2bda98fcfecf4caa00ef5d7d92349717d8a766d5e3c87"
+  },
+  "src/usecase/conformal_engine.py": {
+    "bytes": 13359,
+    "sha256": "e6a69a443e94eb44d273ce1279f639413dd3b6e1f886eb84e88fc0b2465335b7"
+  },
+  "src/domain/cost_matrix.py": {
+    "bytes": 2302,
+    "sha256": "bef4ac50fdca41042aba49847276336dda944ae7b0e2bb30ae2dfe6ae70c5eec"
+  }
+}

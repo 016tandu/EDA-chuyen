@@ -1,0 +1,132 @@
+[
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\01_du_lieu_goc.svg",
+    "screenshot": "thesis_evidence_verified_01_du_lieu_goc_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 281.765625,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\02_phan_bo_nhan.svg",
+    "screenshot": "thesis_evidence_verified_02_phan_bo_nhan_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 322.34375,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\03_chia_tap.svg",
+    "screenshot": "thesis_evidence_verified_03_chia_tap_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 204.84375,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\04_features_reviewed.svg",
+    "screenshot": "thesis_evidence_verified_04_features_reviewed_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 173.75,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\04_sau_tien_xu_ly.svg",
+    "screenshot": "thesis_evidence_verified_04_sau_tien_xu_ly_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 174.34375,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\05_phan_vi_hieu_chuan.svg",
+    "screenshot": "thesis_evidence_verified_05_phan_vi_hieu_chuan_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 209.859375,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\06_luoi_mo_rong.svg",
+    "screenshot": "thesis_evidence_verified_06_luoi_mo_rong_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 221.5,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\07a_confusion.svg",
+    "screenshot": "thesis_evidence_verified_07a_confusion_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 211.953125,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\07b_coverage.svg",
+    "screenshot": "thesis_evidence_verified_07b_coverage_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 211.4375,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\07c_decisions.svg",
+    "screenshot": "thesis_evidence_verified_07c_decisions_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 211.8125,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\07d_latency.svg",
+    "screenshot": "thesis_evidence_verified_07d_latency_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 211.8125,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\07_ket_qua_cuoi.svg",
+    "screenshot": "thesis_evidence_verified_07_ket_qua_cuoi_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 321.625,
+      "width": 605
+    }
+  },
+  {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\reports\\thesis_evidence_verified\\rerendered\\7b.svg",
+    "screenshot": "rerendered_7b_svg.png",
+    "box": {
+      "x": 0,
+      "y": 0,
+      "height": 229.4375,
+      "width": 605
+    }
+  }
+]

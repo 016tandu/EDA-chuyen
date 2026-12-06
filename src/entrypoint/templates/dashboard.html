@@ -32,7 +32,8 @@ dialog{width:min(420px,calc(100% - 24px));padding:23px;border:1px solid var(--li
 <body class="workbench">
 <div class="shell">
 <aside class="sidebar">
-  <a href="#mo-phong" class="brand">Payment Shield</a>
+  <a href="/analytics" class="brand">Payment Shield</a>
+  <nav class="nav" aria-label="Phân tích"><a href="/analytics">Tổng quan giao dịch</a><a href="/analytics/transactions">Giám sát giao dịch</a></nav>
   <nav class="nav" aria-label="Điều hướng"><a href="/dashboard" aria-current="page">Bàn vận hành</a><a href="/test-transactions">Phát lại dữ liệu có nhãn</a><a href="/checkout">Trang thanh toán</a><a href="/stateful">Lịch sử thẻ · Student</a><a href="/evidence">Tra cứu giao dịch</a></nav>
   <div class="sidebar-foot"><strong>IEEE-CIS Fraud Detection</strong>LightGBM · Mondrian Conformal</div>
 </aside>
@@ -114,6 +115,7 @@ dialog{width:min(420px,calc(100% - 24px));padding:23px;border:1px solid var(--li
     </form>
     <p class="hint">Các yêu cầu dùng dữ liệu giả lập, gửi lần lượt qua cùng API với giao dịch đơn. Seed tái lập mẫu đầu vào. Tần suất phụ thuộc thời điểm xử lý.</p>
     <p id="batch-status" role="status">Chạy một lô để xem kết quả từng yêu cầu.</p>
+    <a hidden id="batch-overview">Xem tổng quan của lô này →</a>
     <div id="batch-analysis"></div>
     <div class="table-wrap"><table><caption>Kết quả trong lô hiện tại</caption><thead><tr><th>Lần gửi</th><th>Số tiền</th><th>Quyết định</th><th>Điểm</th><th>Bước cuối</th><th>Chi tiết</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
   </section>

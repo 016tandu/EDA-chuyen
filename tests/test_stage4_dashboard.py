@@ -21,7 +21,9 @@ def client():
 
 def test_dashboard_html_serving(client: TestClient):
     """AC-1 & AC-3: Kiểm tra giao diện HTML được phục vụ tại / và /dashboard."""
-    for path in ["/", "/dashboard"]:
+    home = client.get("/")
+    assert home.status_code == 200 and 'id="overview"' in home.text and 'href="/dashboard"' in home.text
+    for path in ["/dashboard"]:
         res = client.get(path)
         assert res.status_code == 200
         assert "text/html" in res.headers["content-type"]

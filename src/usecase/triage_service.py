@@ -133,7 +133,7 @@ class PaymentTriageService:
 
     def process_transaction(
         self, req: CheckoutRequest, feature_row: Optional[pd.DataFrame] = None,
-        rule_card_id: Optional[str] = None, on_stage=None,
+        rule_card_id: Optional[str] = None, on_stage=None, prior_result=None,
     ) -> TriageResponse:
         t_start = time.perf_counter()
         card_id = self._build_card_id(req)
@@ -161,7 +161,7 @@ class PaymentTriageService:
         if rule_card_id is not None:
             cache_payload["rule_card_id"] = rule_card_id
         hash_key = self.cache.compute_hash(cache_payload)
-        cached_res = self.cache.get(hash_key)
+        cached_res = prior_result or self.cache.get(hash_key)
         if cached_res:
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0
             if self.telemetry:
@@ -198,9 +198,13 @@ class PaymentTriageService:
             on_stage("model")
         X_row = feature_row if feature_row is not None else self._prepare_feature_row(req, card_id)
         fraud_prob = float(self.model.predict(X_row)[0])
+        if on_stage:
+            on_stage("model_scored")
 
         # Phân loại 3 ngã rẽ Conformal
         triage_set = self.conformal_engine.predict_triage(fraud_prob, transaction_id=req.transaction_id)
+        if on_stage:
+            on_stage("policy_evaluated")
         decision_enum = triage_set.decision
 
         # Tính toán chi phí ước tính

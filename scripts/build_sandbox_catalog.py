@@ -42,8 +42,10 @@ def main():
     groups = {action:[] for action in ("APPROVE","STEP_UP_2FA","BLOCK")}
     rows = []
 
+    source_seconds = dict(history.select("TransactionID", "TransactionDT").iter_rows())
+
     def add(sid, card, label, features, score, decision):
-        rows.append(dict(source_id=sid,sandbox_card=card,original_label=label,expected_decision=decision,
+        rows.append(dict(source_id=sid,source_seconds=source_seconds[sid],sandbox_card=card,original_label=label,expected_decision=decision,
                          expected_score=score,request_json=json.dumps({"source_id":sid}),
                          fixed="source_id; original feature row and missing values",
                          optional="transaction_amt; client_ip; iban; bic",rule_block_ip="192.168.1.99",**features))

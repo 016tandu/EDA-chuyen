@@ -6,6 +6,14 @@
 
 ### Bảng Tiêu Chí Nghiệm Thu (Acceptance Criteria Matrix)
 
+Nghiệm thu bổ sung cho dashboard gồm tổng blocked theo ngày khớp số quyết định BLOCK/RULE_BLOCK; pending_otp chỉ đếm hồ sơ đang chờ, loại hồ sơ đã xác thực. Bộ lọc payment_status phải áp dụng cho danh sách và CSV. UI giữ đúng bộ lọc khi quay lại từ hồ sơ. Khi tạm dừng, chu kỳ nền ngừng gọi API; tiếp tục phải tải được giao dịch vừa phát sinh. Khi lỗi kết nối, dữ liệu cũ được giữ và Thử lại khôi phục cập nhật. Biểu mẫu phải chặn khoảng ngày hoặc khoảng điểm đảo ngược.
+
+Kiểm tra UI bổ sung trong cùng script analytics. Thanh điều hướng đánh dấu trang đang mở; UI luôn sáng dù hệ điều hành và localStorage đặt chế độ tối, không có nút chuyển theme. Bản mobile không tràn ngang, điều hướng mở được bằng nút và đóng bằng Escape. Thông tin quyết định ban đầu trên hồ sơ phải khớp phản hồi của giao dịch đã chọn.
+
+Toàn bộ cây D3 phải hiện ngay trong một SVG, số nút và cạnh khớp topology đã lưu. Số nút tô xanh bằng số bước trong trace cộng một lá. Mỗi nút có điều kiện, mỗi lá có giá trị, lá xanh khớp leaf_index. Đổi cây phải cập nhật metadata và đường đi. Tải SVG và PNG phải xuất toàn bộ nút, lá và chú giải dù UI đang phóng to. Ảnh được kiểm tra bằng tệp tải thực tế.
+
+Nghiệm thu D01–D03 trên backend đang chạy bằng `node scripts/check_analytics_portal.cjs http://127.0.0.1:8000`. Kịch bản tạo một lô 48 bản ghi, mở tổng quan theo mã lô, chọn KPI OTP, đối chiếu 16 dòng trên màn hình với CSV và chuyển sang cây thứ hai trên trang hồ sơ. `uv run --locked pytest tests/test_analytics_portal.py` kiểm tra lưu hồ sơ, kết quả OTP, chỉ số lá và hành vi gửi lại sau khi khởi động lại trên cùng database. Tỷ lệ quyết định dùng số mã giao dịch riêng biệt trong phạm vi đã chọn. Giao dịch dừng ở tầng luật không đóng góp vào histogram điểm.
+
 Kiểm chứng sandbox và truy vết RQ4 bằng `uv run pytest tests/test_sandbox_portal.py`. Mỗi mẫu CSV phải tái lập điểm, quyết định và lá của bản ghi OOT tương ứng. Khi luật IP chặn, luồng sự kiện phải kết thúc trước bước mô hình. Dữ liệu sai cú pháp phải bị từ chối ở cả bước kiểm tra biểu mẫu và API thực thi.
 
 Phần mở rộng AC-1/3/5 dùng D3 7.9.0 cục bộ. Kiểm tra bằng `node scripts/check_batch_portal.cjs http://127.0.0.1:8000` với máy chủ đang chạy, Chrome và puppeteer-core. Kịch bản kiểm tra lô sandbox 48 mã khác nhau (16 duyệt, 16 OTP, 16 chặn bởi mô hình), kịch bản chặn bởi luật và bố cục ở hai độ rộng. Trang hồ sơ phải hiển thị SVG từ đường đi thật, vẽ lại được bằng nút **Hiển thị đồ thị** sau khi mất SVG và phục hồi khi lần tải D3 đầu tiên bị gián đoạn. Bộ pytest đối chiếu đường đi với cấu trúc LightGBM và giá trị lá với dự đoán thô của cây đầu tiên.

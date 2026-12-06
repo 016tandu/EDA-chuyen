@@ -1,0 +1,17 @@
+{
+  "wall_ms": {
+    "mean": 211.45470500014198,
+    "p50": 198.47419999859994,
+    "p90": 252.88903999935428,
+    "p99": 306.98880400206684
+  },
+  "core_ms": {
+    "mean": 51.696,
+    "p50": 44.34,
+    "p90": 61.80500000000006,
+    "p99": 119.23019999999997
+  },
+  "n": 60,
+  "source_id": 3482916,
+  "scope": "FastAPI TestClient; simulation/triage; SHAP and persistence; sequential, 5 warmup, spacing 2.1s; no network"
+}

@@ -32,7 +32,7 @@ function createGraphPanel(section) {
       status.textContent = "";
       if (focus) {
         canvas.scrollIntoView({block:"center"});
-        canvas.querySelector(".stop")?.focus({preventScroll:true});
+        canvas.querySelector("svg")?.focus({preventScroll:true});
       }
     } catch {
       loading = null;

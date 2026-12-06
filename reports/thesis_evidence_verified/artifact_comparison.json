@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "confusion_matches_saved": true,
+    "quantiles_match_saved": true,
+    "decisions_match_saved": true,
+    "coverage_matches_rounded_saved": true
+  },
+  "confusion": {
+    "TN": 91101,
+    "FP": 253,
+    "FN": 2184,
+    "TP": 1098
+  },
+  "decisions": {
+    "STEP_UP_2FA": 52169,
+    "APPROVE": 41846,
+    "BLOCK": 621
+  },
+  "coverage": [
+    0.9426626091906211,
+    0.9393662400975015
+  ]
+}

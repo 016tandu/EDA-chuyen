@@ -83,6 +83,10 @@
     // Isolate the simulated card identities of each run from earlier velocity windows.
     const cardPrefix = "8" + String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(10,"0");
     const rows = [];
+    const batchId = crypto.randomUUID();
+    const overviewLink = document.getElementById("batch-overview");
+    overviewLink.hidden = true;
+    overviewLink.href = "/analytics?batch_id=" + batchId;
     const body = d3.select("#batch-rows");
     body.selectAll("*").remove();
     summarize(rows);
@@ -95,12 +99,13 @@
         const seed = seeds[i];
         const request = seed ? {source_id:seed.source_id, transaction_amt:seed.transaction_amt} : payment(random,i,scenario,cardPrefix);
         const start = performance.now();
-        const [http, result] = await json("simulation/triage",request);
+        const [http, result] = await json("simulation/triage",{...request,batch_id:batchId});
         if (![200,403,422].includes(http)) throw new Error("HTTP " + http);
         const decision = http === 403 ? "RULE_BLOCK" : http === 422 ? "SCHEMA_ERROR" : result.decision;
         const row = {decision, amount:request.transaction_amt, score:result.fraud_probability,
           elapsed:performance.now() - start};
         rows.push(row);
+        overviewLink.hidden = false;
         const tr = body.append("tr");
         for (const value of [i+1,usd.format(row.amount),labels[decision],row.score == null ? "Chưa chấm" : d3.format(".2%")(row.score),
           result.layer_reached || result.layer]) tr.append("td").text(value);

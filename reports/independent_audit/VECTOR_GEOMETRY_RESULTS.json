@@ -1,0 +1,51 @@
+{
+  "histograms": [
+    {
+      "label": 0,
+      "bins": 80,
+      "svg_log_height_residual_pt": 5.126375413055939e-07,
+      "pass": true
+    },
+    {
+      "label": 1,
+      "bins": 80,
+      "svg_log_height_residual_pt": 5.054600364928774e-07,
+      "pass": true
+    },
+    {
+      "label": "fraud score 1-p",
+      "bins": 70,
+      "svg_linear_height_residual_pt": 4.958257591169968e-07,
+      "pass": true
+    }
+  ],
+  "probability_threshold_svg_error_pt": [
+    2.3223859102472488e-07,
+    5.202889781230624e-07,
+    4.427690782904392e-07
+  ],
+  "threshold_pass": true,
+  "heatmap_cells": 42742,
+  "heatmap_color_mismatches": 0,
+  "heatmap_pass": true,
+  "minimum_marker": {
+    "cell": [
+      6,
+      141
+    ],
+    "thresholds": [
+      0.003,
+      1.0
+    ],
+    "svg_xy": [
+      450.907218,
+      304.634102
+    ],
+    "cell_center": [
+      450.9072185,
+      304.6341025
+    ],
+    "error_pt": 4.999999987376214e-07,
+    "pass": true
+  }
+}

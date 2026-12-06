@@ -1,0 +1,32 @@
+{
+  "reports/metrics_baseline.json": {
+    "sha256": "869d7d0555873a088fe7415be949a3316f6d1d5214b4d781cbe95e1b2779de89"
+  },
+  "reports/metrics_conformal.json": {
+    "sha256": "90f7ad8d9082b4fabb6f9d4512160083fe769ad07742557774adf6e16b987b6a"
+  },
+  "test_script_log/stage3_summary.json": {
+    "sha256": "0cf5083f1920f5affd259f5b624e8bd60211ad232c6cf7587cf1088259dc5d33"
+  },
+  "report/chapters/03_methodology.typ": {
+    "sha256": "03faa958fb63b675ed8634a121400f3b927a55b14af5e607e2ac244d8aadf5e7"
+  },
+  "src/usecase/baseline_model.py": {
+    "sha256": "2c701af847901bd8fbf1bd706c8b0cf8ed06fb540966265261f96e7ba8b28d3b"
+  },
+  "scripts/verify_thesis_evidence.py": {
+    "sha256": "f89bac20552565efa2f1b45c305fb0c6a7f3544099e80b2bbc248e210296ca5c"
+  },
+  "ConformalEngine._find_optimal_cost_thresholds": {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\src\\usecase\\conformal_engine.py",
+    "first_line": 94
+  },
+  "prepare_time_splits": {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\src\\usecase\\feature_engineering.py",
+    "first_line": 94
+  },
+  "engineer_group_aggregations": {
+    "file": "C:\\Users\\PC\\Documents\\Git\\EDA-chuyen\\src\\usecase\\feature_engineering.py",
+    "first_line": 68
+  }
+}
